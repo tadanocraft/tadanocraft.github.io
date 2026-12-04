@@ -5,9 +5,7 @@
   font-family: "Satoshi";
   src:
     url("../media/fonts/Satoshi_woff2/Satoshi-Variable.woff2") format("woff2"),
-    url("../media/fonts/Satoshi-Variable.woff2") format("woff2"),
-    url("../media/fonts/Satoshi_woff2.woff2") format("woff2"),
-    url("../media/fonts/Satoshi_woff2") format("woff2");
+    url("../media/fonts/Satoshi-Variable.woff2") format("woff2");
   font-weight: 300 900;
   font-style: normal;
   font-display: swap;
@@ -29,7 +27,7 @@
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-strong: rgba(127, 43, 63, 0.72);
 
-  /* Dégradés intérieurs doux et constants (repos = survol) */
+  /* Dégradés intérieurs doux et constants */
   --card-bg-gradient: linear-gradient(
     180deg,
     rgba(26, 26, 30, 0.78) 0%,
@@ -54,11 +52,10 @@
   /* Typographie */
   --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Rayons & Ombres fluides */
+  /* Rayons fluides */
   --radius-card: clamp(1.5rem, 2.5vw, 2rem);
   --radius-tile: 1rem;
   --radius-inner: 0.75rem;
-  --shadow-brand: 0 0.5rem 1.875rem rgba(127, 43, 63, 0.45);
 
   /* Courbes d'animation */
   --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
@@ -111,6 +108,12 @@ body {
   background-repeat: no-repeat;
 }
 
+@media (max-width: 47.99em) {
+  .page-wrapper {
+    background-attachment: scroll;
+  }
+}
+
 .page-wrapper.has-top-nav {
   padding-top: 4.25rem;
 }
@@ -130,6 +133,7 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -139,16 +143,19 @@ body {
 .text-brand {
   color: var(--color-brand);
 }
+
 .icon-sm {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
 }
+
 .icon-md {
   width: 1.75rem;
   height: 1.75rem;
   flex-shrink: 0;
 }
+
 .icon-xl {
   width: 3.75rem;
   height: 3.75rem;
@@ -256,7 +263,7 @@ body {
 }
 
 /* ==========================================================================
-   3. CONTENEUR CENTRAL RESPONSIVE & EN-TÊTE GIF PLEINE LARGEUR
+   3. CONTENEUR CENTRAL RESPONSIVE & EN-TÊTE VIDÉO PLEINE LARGEUR
    ========================================================================== */
 .linktree-shell {
   position: relative;
@@ -278,7 +285,6 @@ body {
   padding: clamp(5rem, 16vh, 10rem) 4% clamp(1.75rem, 4vh, 2.75rem);
 }
 
-/* Fond GIF collé à 100% avec fondu en courbe vers le bas */
 .header-hero-bg {
   position: absolute;
   top: 0;
@@ -289,7 +295,6 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  border-radius: 0;
   background: radial-gradient(
     ellipse at 50% 25%,
     rgba(127, 43, 63, 0.42) 0%,
@@ -341,7 +346,6 @@ body {
   text-transform: uppercase;
 }
 
-/* Pastilles discrètes visibles uniquement sur écran large PC */
 .header-pills {
   display: none;
 }
@@ -356,7 +360,7 @@ body {
 }
 
 /* ==========================================================================
-   4. GRILLE BENTO & CARTES LINKTREE (GRADIENT INTÉRIEUR DOUX)
+   4. GRILLE BENTO & CARTES LINKTREE
    ========================================================================== */
 .bento-grid {
   display: grid;
@@ -432,22 +436,23 @@ body {
     opacity 0.5s var(--ease-smooth);
 }
 
-.card-stack__img--left {
+.card-stack__img--left,
+.card-stack__img--right,
+.card-stack__img--back {
   box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.55);
-  transform: translateX(-11%) rotate(-6deg);
   opacity: 0.6;
+}
+
+.card-stack__img--left {
+  transform: translateX(-11%) rotate(-6deg);
 }
 
 .card-stack__img--right {
-  box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.55);
   transform: translateX(11%) rotate(6deg);
-  opacity: 0.6;
 }
 
 .card-stack__img--back {
-  box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.55);
   transform: translateX(-8%) rotate(-3deg);
-  opacity: 0.6;
 }
 
 .card-stack__img--front {
@@ -546,7 +551,6 @@ body {
   color: #d4d4d8;
 }
 
-/* Badge flottant sur la carte dernière publication Instagram / Boutique */
 .insta-badge {
   position: absolute;
   top: 1rem;
@@ -573,7 +577,7 @@ body {
 }
 
 /* ==========================================================================
-   5. SECTIONS & VISIONNEUSE 3D (GRADIENT PUR SANS INCLINAISON NI LUEUR)
+   5. SECTIONS & VISIONNEUSE 3D
    ========================================================================== */
 .section-block {
   margin-bottom: clamp(2rem, 4vh, 2.75rem);
@@ -646,6 +650,8 @@ body {
 }
 
 .social-tile {
+  position: relative;
+  overflow: hidden;
   height: clamp(6.75rem, 11vh, 8rem);
   border-radius: var(--radius-tile);
   background: var(--card-bg-gradient);
@@ -1210,7 +1216,6 @@ body {
     padding: 0;
   }
 
-  /* Grille Bento PC : 4 cartes à gauche (7fr) + Visionneuse 3D à droite (5fr) */
   .studio-layout {
     display: grid;
     grid-template-columns: 7fr 5fr;
@@ -1267,7 +1272,6 @@ body {
     pointer-events: none;
   }
 
-  /* Ligne Contact & Localisation sur toute la largeur en bas du Bento */
   .contact-section {
     grid-column: 1 / -1;
     margin-bottom: 0;
@@ -1292,7 +1296,7 @@ body {
 }
 
 /* ==========================================================================
-   8. BOUTON FLOTTANT MAGNÉTIQUE DOUX & EFFETS DE LUMIÈRE GLOBAUX
+   8. BOUTON FLOTTANT MAGNÉTIQUE & REFLETS LUMINEUX
    ========================================================================== */
 .fab-wrapper {
   position: fixed;
@@ -1324,6 +1328,8 @@ body {
 }
 
 .btn-fab {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999rem;
@@ -1357,16 +1363,7 @@ body {
     0 0 1.65rem rgba(127, 43, 63, 0.72);
 }
 
-/* Reflet lumineux unidirectionnel (sans retour arrière au départ de la souris) */
-.bento-card,
-.social-tile,
-.location-card,
-.btn-fab,
-.btn-primary {
-  position: relative;
-  overflow: hidden;
-}
-
+/* Reflet lumineux unidirectionnel */
 .bento-card::after,
 .social-tile::after,
 .location-card::after,
@@ -1425,7 +1422,6 @@ body {
   transform: scale(0.92);
 }
 
-/* Panneaux Plein Écran (Services & Réalisations) */
 .modal-sheet {
   position: fixed;
   inset: 0;
@@ -1503,10 +1499,22 @@ body {
   line-height: 1.65;
 }
 
-/* Grille Masonry (Photos pures pour Portfolio / Cartes détaillées pour Services) */
+/* Grille Masonry */
 .masonry-grid {
   columns: 1;
   column-gap: 1.5rem;
+}
+
+@media (max-width: 47.99em) {
+  #modalRealisations .masonry-grid {
+    columns: 2;
+    column-gap: 0.75rem;
+  }
+
+  #modalRealisations .masonry-item {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
 }
 
 @media (min-width: 48em) {
@@ -1534,7 +1542,7 @@ body {
   flex-direction: column;
 }
 
-/* Variante Portfolio : 100% Photo pure */
+/* Variante Portfolio : 100% Photo pure cliquable */
 .masonry-item[data-lightbox-src] {
   cursor: pointer;
 }
@@ -1546,14 +1554,13 @@ body {
   transition: transform 0.5s var(--ease-smooth);
 }
 
-.masonry-item:hover > img {
+.masonry-item[data-lightbox-src]:hover > img {
   transform: scale(1.05);
 }
 
-/* Variante Services : Photo cliquable + Texte descriptif */
+/* Variante Services : Photo fixe + Texte descriptif */
 .masonry-item__image-wrapper {
   position: relative;
-  cursor: pointer;
   overflow: hidden;
 }
 
@@ -1561,27 +1568,6 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.5s var(--ease-smooth);
-}
-
-.masonry-item__image-wrapper:hover img {
-  transform: scale(1.05);
-}
-
-.masonry-item__zoom-hint {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(0, 0, 0, 0.4);
-  color: var(--color-text);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.masonry-item__image-wrapper:hover .masonry-item__zoom-hint {
-  opacity: 1;
 }
 
 .masonry-item__body {
@@ -1602,7 +1588,7 @@ body {
   color: var(--color-text-muted);
 }
 
-/* Bloc Méthode & Devis */
+/* Bloc Méthode & Contact */
 .method-box {
   margin-top: 3rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
@@ -1673,7 +1659,7 @@ body {
   background-color: #e4e4e7;
 }
 
-/* Modale Contact (Panneau bas sur mobile / Centrée sur ordinateur) */
+/* Modale Contact */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1723,10 +1709,12 @@ body {
     justify-content: center;
     padding: 1.5rem;
   }
+
   .modal-dialog {
     border-radius: 1.75rem;
     transform: translateY(1.5rem) scale(0.97);
   }
+
   .modal-backdrop.is-open .modal-dialog {
     transform: translateY(0) scale(1);
   }
@@ -1847,6 +1835,8 @@ textarea.form-control {
 }
 
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: 0.5rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1976,6 +1966,7 @@ textarea.form-control {
     opacity: 1;
     animation: none;
   }
+
   .bento-card,
   .card-stack__img,
   .modal-sheet,
@@ -1999,12 +1990,9 @@ textarea.form-control {
 
   .tilt-effect:hover {
     --scale: 1.02;
-    transform: perspective(62.5rem) rotateX(var(--rotateX, 0deg))
-      rotateY(var(--rotateY, 0deg)) scale(var(--scale, 1.02));
     z-index: 30;
   }
 
-  /* Halo lumineux interactif qui suit le pointeur */
   .tilt-effect::before {
     content: "";
     position: absolute;
@@ -2026,7 +2014,7 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   13. ÉTAT VERROUILLÉ TEMPORAIRE (AVANT OUVERTURE DE LA BOUTIQUE)
+   13. ÉTAT VERROUILLÉ & VALIDATION FORMULAIRE
    ========================================================================== */
 .site-navbar__link.is-locked {
   opacity: 0.55;
@@ -2046,7 +2034,6 @@ textarea.form-control {
   opacity: 0.55;
 }
 
-/* Validation interactive des champs (partagé Studio + Boutique) */
 .form-control.is-invalid {
   border-color: #ef4444;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
