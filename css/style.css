@@ -1504,21 +1504,37 @@ body {
   line-height: 1.65;
 }
 
-/* Grille Masonry */
+/* Grille Masonry (2 colonnes sur mobile pour Réalisations & Services) */
 .masonry-grid {
   columns: 1;
   column-gap: 1.5rem;
 }
 
 @media (max-width: 47.99em) {
-  #modalRealisations .masonry-grid {
+  #modalRealisations .masonry-grid,
+  #modalServices .masonry-grid {
     columns: 2;
     column-gap: 0.75rem;
   }
 
-  #modalRealisations .masonry-item {
+  #modalRealisations .masonry-item,
+  #modalServices .masonry-item {
     display: block;
     margin-bottom: 0.75rem;
+  }
+
+  #modalServices .masonry-item__body {
+    padding: 0.85rem;
+  }
+
+  #modalServices .masonry-item__title {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  #modalServices .masonry-item__desc {
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 }
 
@@ -1547,7 +1563,7 @@ body {
   flex-direction: column;
 }
 
-/* Variante Portfolio : 100% Photo pure cliquable */
+/* Variante Portfolio : Photo + Légende discrète au survol (PC) */
 .masonry-item[data-lightbox-src] {
   cursor: pointer;
 }
@@ -1561,6 +1577,44 @@ body {
 
 .masonry-item[data-lightbox-src]:hover > img {
   transform: scale(1.05);
+}
+
+.masonry-item__caption {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  .masonry-item__caption {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 1.75rem 0.95rem 0.75rem;
+    background: linear-gradient(
+      to top in oklch,
+      rgba(12, 10, 11, 0.92) 0%,
+      rgba(12, 10, 11, 0.55) 60%,
+      transparent 100%
+    );
+    color: var(--color-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transform: translateY(0.35rem);
+    transition:
+      opacity 0.28s var(--ease-smooth),
+      transform 0.28s var(--ease-smooth);
+    pointer-events: none;
+  }
+
+  .masonry-item[data-lightbox-src]:hover .masonry-item__caption,
+  .masonry-item[data-lightbox-src]:focus-visible .masonry-item__caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Variante Services : Photo fixe + Texte descriptif */
@@ -1883,7 +1937,7 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   10. ZOOM PHOTO PLEIN ÉCRAN
+   10. ZOOM PHOTO PLEIN ÉCRAN & LÉGENDE
    ========================================================================== */
 .lightbox {
   position: fixed;
@@ -1917,9 +1971,18 @@ textarea.form-control {
   z-index: 10;
 }
 
-.lightbox__img {
+.lightbox__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   max-width: 95vw;
   max-height: 90vh;
+}
+
+.lightbox__img {
+  max-width: 95vw;
+  max-height: 80vh;
   object-fit: contain;
   border-radius: var(--radius-inner);
   box-shadow: 0 1.5rem 3.125rem rgba(0, 0, 0, 0.8);
@@ -1929,6 +1992,18 @@ textarea.form-control {
 
 .lightbox.is-open .lightbox__img {
   transform: scale(1);
+}
+
+.lightbox__caption {
+  margin: 0.9rem 0 0;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999rem;
+  background-color: rgba(24, 24, 28, 0.85);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* ==========================================================================
@@ -2097,13 +2172,45 @@ textarea.form-control {
 
 .complementary-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.15rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 47.99em) {
+  .complementary-card {
+    padding: 0.9rem;
+  }
+
+  .complementary-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .complementary-card__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .complementary-card__icon .icon-md {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .complementary-card__title {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .complementary-card__desc {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
 }
 
 @media (min-width: 48em) {
   .complementary-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: 1.15rem;
   }
 }
 

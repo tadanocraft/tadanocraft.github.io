@@ -4,7 +4,7 @@
    1. CONFIGURATION GLOBALE DU STUDIO
    ========================================================================== */
 const STUDIO_CONFIG = {
-  // Ton script Google Apps Script (Devis + Commandes)
+  // Script Google Apps Script (Devis + Commandes)
   urlGoogleScript:
     "https://script.google.com/macros/s/AKfycbxN9xbn4fy66dGJVV_KyI3ezns0fs4T6lvamwU_1IKBDD27Fbd6LP-UH8YbtuPkVTKa8w/exec",
   // Flux Instagram Behold.so
@@ -192,22 +192,20 @@ class TadanoHeader extends HTMLElement {
 customElements.define("tadano-header", TadanoHeader);
 
 /* ==========================================================================
-   4. GESTION DES MODALES, LIGHTBOX & BOUTON RETOUR MOBILE
+   4. GESTION DES MODALES, LIGHTBOX & PILE D'HISTORIQUE (MOBILE + PC)
    ========================================================================== */
-const MODAL_IDS = [
-  "modalServices",
-  "modalRealisations",
-  "modalContact",
-  "modalOrder",
-];
+const overlayStack = [];
+let ignoreNextPopState = false;
 
-function isAnyOverlayOpen() {
-  const lightbox = document.getElementById("lightbox");
-  if (lightbox && lightbox.classList.contains("is-open")) return true;
-  return MODAL_IDS.some((id) => {
-    const el = document.getElementById(id);
-    return el && el.classList.contains("is-open");
-  });
+function removeFromStack(name) {
+  const idx = overlayStack.lastIndexOf(name);
+  if (idx !== -1) {
+    overlayStack.splice(idx, 1);
+  }
+}
+
+function syncBodyScroll() {
+  document.body.style.overflow = overlayStack.length > 0 ? "hidden" : "";
 }
 
 function openModal(id) {
@@ -216,10 +214,13 @@ function openModal(id) {
 
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+
+  removeFromStack(id);
+  overlayStack.push(id);
+  syncBodyScroll();
 
   if (window.history && window.history.pushState) {
-    window.history.pushState({ tadanoOverlay: id }, "");
+    window.history.pushState({ tadanoDepth: overlayStack.length }, "");
   }
 }
 
@@ -230,58 +231,107 @@ function closeModal(id, fromPopState = false) {
   modal.classList.remove("is-open");
   modal.setAttribute("aria-hidden", "true");
 
-  if (!isAnyOverlayOpen()) {
-    document.body.style.overflow = "";
-  }
+  removeFromStack(id);
+  syncBodyScroll();
 
   if (
     !fromPopState &&
     window.history.state &&
-    window.history.state.tadanoOverlay === id
+    typeof window.history.state.tadanoDepth === "number" &&
+    window.history.state.tadanoDepth > overlayStack.length
   ) {
+    ignoreNextPopState = true;
     window.history.back();
   }
 }
 
-function openLightbox(src) {
+function switchModal(fromId, toId) {
+  const fromModal = document.getElementById(fromId);
+  const toModal = document.getElementById(toId);
+  if (!toModal) return;
+
+  if (fromModal && fromModal.classList.contains("is-open")) {
+    fromModal.classList.remove("is-open");
+    fromModal.setAttribute("aria-hidden", "true");
+    removeFromStack(fromId);
+  }
+
+  setTimeout(() => {
+    toModal.classList.add("is-open");
+    toModal.setAttribute("aria-hidden", "false");
+    removeFromStack(toId);
+    overlayStack.push(toId);
+    syncBodyScroll();
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({ tadanoDepth: overlayStack.length }, "");
+    }
+  }, 260);
+}
+
+function openLightbox(src, caption = "") {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
   if (!lightbox || !lightboxImg || !src) return;
 
   lightboxImg.src = src;
+  lightboxImg.alt = caption || "Aperçu agrandi";
+
+  if (lightboxCaption) {
+    if (caption) {
+      lightboxCaption.textContent = caption;
+      lightboxCaption.hidden = false;
+    } else {
+      lightboxCaption.textContent = "";
+      lightboxCaption.hidden = true;
+    }
+  }
+
   lightbox.classList.add("is-open");
   lightbox.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
 
-  if (window.history && window.history.pushState) {
-    window.history.pushState({ tadanoOverlay: "lightbox" }, "");
+  if (overlayStack[overlayStack.length - 1] !== "lightbox") {
+    overlayStack.push("lightbox");
+    syncBodyScroll();
+
+    if (window.history && window.history.pushState) {
+      window.history.pushState({ tadanoDepth: overlayStack.length }, "");
+    }
   }
 }
 
 function closeLightbox(fromPopState = false) {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
-  if (!lightbox || !lightboxImg || !lightbox.classList.contains("is-open"))
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  if (!lightbox || !lightboxImg || !lightbox.classList.contains("is-open")) {
     return;
+  }
 
   lightbox.classList.remove("is-open");
   lightbox.setAttribute("aria-hidden", "true");
 
-  if (!isAnyOverlayOpen()) {
-    document.body.style.overflow = "";
-  }
+  removeFromStack("lightbox");
+  syncBodyScroll();
 
   if (
     !fromPopState &&
     window.history.state &&
-    window.history.state.tadanoOverlay === "lightbox"
+    typeof window.history.state.tadanoDepth === "number" &&
+    window.history.state.tadanoDepth > overlayStack.length
   ) {
+    ignoreNextPopState = true;
     window.history.back();
   }
 
   setTimeout(() => {
     if (!lightbox.classList.contains("is-open")) {
       lightboxImg.src = "";
+      if (lightboxCaption) {
+        lightboxCaption.textContent = "";
+        lightboxCaption.hidden = true;
+      }
     }
   }, 300);
 }
@@ -292,17 +342,19 @@ window.openLightbox = openLightbox;
 window.closeLightbox = closeLightbox;
 
 window.addEventListener("popstate", () => {
-  const lightbox = document.getElementById("lightbox");
-  if (lightbox && lightbox.classList.contains("is-open")) {
-    closeLightbox(true);
+  if (ignoreNextPopState) {
+    ignoreNextPopState = false;
     return;
   }
-  MODAL_IDS.forEach((id) => {
-    const modal = document.getElementById(id);
-    if (modal && modal.classList.contains("is-open")) {
-      closeModal(id, true);
-    }
-  });
+
+  const topOverlay = overlayStack[overlayStack.length - 1];
+  if (!topOverlay) return;
+
+  if (topOverlay === "lightbox") {
+    closeLightbox(true);
+  } else {
+    closeModal(topOverlay, true);
+  }
 });
 
 /* ==========================================================================
@@ -360,20 +412,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const switchTrigger = e.target.closest("[data-switch-modal]");
     if (switchTrigger) {
       const [fromId, toId] = switchTrigger.dataset.switchModal.split(":");
-      closeModal(fromId);
-      setTimeout(() => openModal(toId), 280);
+      switchModal(fromId, toId);
       return;
     }
 
     const lightboxTrigger = e.target.closest("[data-lightbox-src]");
     if (lightboxTrigger) {
-      openLightbox(lightboxTrigger.dataset.lightboxSrc);
+      openLightbox(
+        lightboxTrigger.dataset.lightboxSrc,
+        lightboxTrigger.dataset.lightboxCaption || "",
+      );
       return;
     }
 
     if (
       e.target.closest("[data-lightbox-close]") ||
-      e.target.id === "lightbox"
+      e.target.id === "lightbox" ||
+      e.target.classList.contains("lightbox__content")
     ) {
       closeLightbox();
       return;
@@ -399,18 +454,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (e.key === "Escape") {
-      const lightbox = document.getElementById("lightbox");
-      if (lightbox && lightbox.classList.contains("is-open")) {
-        closeLightbox();
-        return;
-      }
+      const topOverlay = overlayStack[overlayStack.length - 1];
+      if (!topOverlay) return;
 
-      MODAL_IDS.forEach((id) => {
-        const modal = document.getElementById(id);
-        if (modal && modal.classList.contains("is-open")) {
-          closeModal(id);
-        }
-      });
+      if (topOverlay === "lightbox") {
+        closeLightbox();
+      } else {
+        closeModal(topOverlay);
+      }
     }
   });
 
@@ -616,7 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================================================
-   CARROUSEL DE MODÈLES 3D INTERACTIFS
+   6. CARROUSEL DE MODÈLES 3D INTERACTIFS
    ========================================================================== */
 const MODELS_3D = [
   {
@@ -643,7 +694,6 @@ function initStudio3DCarousel() {
 
   let currentIndex = 0;
 
-  // Génère les points de navigation automatiquement
   dotsContainer.innerHTML = MODELS_3D.map(
     (model, idx) =>
       `<button type="button" class="viewer-dot ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Afficher ${model.title}"></button>`,

@@ -200,7 +200,7 @@
               </div>
             </article>
 
-            <!-- Carte 3 : La Boutique (Lien direct actif) -->
+            <!-- Carte 3 : La Boutique -->
             <a
               href="pages/boutique.html"
               class="bento-card bento-card--cover tilt-effect"
@@ -246,7 +246,7 @@
             >
               <img
                 id="instaPostImg"
-                src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                src="media/images/realisations/Tadano-Craft_Porte-cle.webp"
                 width="800"
                 height="800"
                 loading="lazy"
@@ -818,6 +818,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/Pierret_Camionette.webp"
+              data-lightbox-caption="Lettrage & habillage utilitaire — Pierret"
             >
               <img
                 src="media/images/realisations/Pierret_Camionette.webp"
@@ -826,6 +827,9 @@
                 loading="lazy"
                 alt="Design graphique et lettrage publicitaire sur camionnette Pierret — Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Lettrage &amp; habillage utilitaire — Pierret
+              </figcaption>
             </figure>
 
             <figure
@@ -833,6 +837,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/boite-refermable.webp"
+              data-lightbox-caption="Boîte de rangement texturée — Impression 3D"
             >
               <img
                 src="media/images/realisations/boite-refermable.webp"
@@ -841,6 +846,9 @@
                 loading="lazy"
                 alt="Conception et impression 3D d'une boîte refermable sur mesure — Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Boîte de rangement texturée — Impression 3D
+              </figcaption>
             </figure>
 
             <figure
@@ -848,6 +856,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/Print-my-car.webp"
+              data-lightbox-caption="Plaque déco en relief — Print My Car"
             >
               <img
                 src="media/images/realisations/Print-my-car.webp"
@@ -856,6 +865,9 @@
                 loading="lazy"
                 alt="Modélisation et impression 3D automobile Print My Car — Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Plaque déco en relief — Print My Car
+              </figcaption>
             </figure>
 
             <figure
@@ -863,6 +875,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/Tadano-Craft_Porte-cle.webp"
+              data-lightbox-caption="Porte-clés bicolore sur mesure — Tadano Craft"
             >
               <img
                 src="media/images/realisations/Tadano-Craft_Porte-cle.webp"
@@ -871,6 +884,9 @@
                 loading="lazy"
                 alt="Porte-clés personnalisé imprimé en 3D aux couleurs Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Porte-clés bicolore sur mesure — Tadano Craft
+              </figcaption>
             </figure>
 
             <figure
@@ -878,6 +894,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/ventilation.webp"
+              data-lightbox-caption="Grille de ventilation technique — Pièce 3D sur mesure"
             >
               <img
                 src="media/images/realisations/ventilation.webp"
@@ -886,6 +903,9 @@
                 loading="lazy"
                 alt="Pièce de ventilation technique conçue et imprimée en 3D sur mesure — Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Grille de ventilation technique — Pièce 3D sur mesure
+              </figcaption>
             </figure>
 
             <figure
@@ -893,6 +913,7 @@
               role="button"
               tabindex="0"
               data-lightbox-src="media/images/realisations/Grand-Visuel-Noel.webp"
+              data-lightbox-caption="Habillage vitrine grand format — Édition Noël"
             >
               <img
                 src="media/images/realisations/Grand-Visuel-Noel.webp"
@@ -901,6 +922,9 @@
                 loading="lazy"
                 alt="Création graphique grand format édition Noël — Tadano Craft"
               />
+              <figcaption class="masonry-item__caption">
+                Habillage vitrine grand format — Édition Noël
+              </figcaption>
             </figure>
           </div>
         </div>
@@ -948,6 +972,31 @@
           </p>
 
           <form id="contactForm" class="contact-form">
+            <div class="form-group">
+              <label for="inputTypeProjet" class="form-label"
+                >Type de projet</label
+              >
+              <select
+                id="inputTypeProjet"
+                name="type_projet"
+                class="form-control"
+              >
+                <option value="Design Graphique 2D / Logo">
+                  Design Graphique 2D / Logo
+                </option>
+                <option value="Impression 3D / Pièce sur mesure">
+                  Impression 3D / Pièce sur mesure
+                </option>
+                <option value="Support PLV / Chevalet NFC">
+                  Support PLV / Chevalet NFC
+                </option>
+                <option value="Stickers, Goodies ou Vectorisation">
+                  Stickers, Goodies ou Vectorisation
+                </option>
+                <option value="Autre demande">Autre demande</option>
+              </select>
+            </div>
+
             <div class="form-group">
               <label for="inputProjet" class="form-label"
                 >Votre idée de projet *</label
@@ -1074,12 +1123,15 @@
           ></path>
         </svg>
       </button>
-      <img
-        id="lightbox-img"
-        src=""
-        class="lightbox__img"
-        alt="Aperçu agrandi"
-      />
+      <div class="lightbox__content">
+        <img
+          id="lightbox-img"
+          src=""
+          class="lightbox__img"
+          alt="Aperçu agrandi"
+        />
+        <p id="lightbox-caption" class="lightbox__caption" hidden></p>
+      </div>
     </div>
 
     <script src="js/main.js"></script>
