@@ -29,7 +29,7 @@
 
   /* Dégradés intérieurs doux et constants */
   --card-bg-gradient: linear-gradient(
-    180deg,
+    180deg in oklch,
     rgba(26, 26, 30, 0.78) 0%,
     rgba(20, 20, 24, 0.84) 68%,
     rgba(30, 19, 23, 0.85) 100%
@@ -245,7 +245,7 @@ body {
 .site-navbar__cta {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999rem;
-  background: linear-gradient(180deg, #943249 0%, #6f2436 100%);
+  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
   color: var(--color-text);
   text-decoration: none;
   font-family: inherit;
@@ -259,7 +259,7 @@ body {
 }
 
 .site-navbar__cta:hover {
-  background: linear-gradient(180deg, #a63953 0%, #7f2b3f 100%);
+  background: linear-gradient(180deg in oklch, #a63953 0%, #7f2b3f 100%);
 }
 
 /* ==========================================================================
@@ -525,7 +525,7 @@ body {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    to top,
+    to top in oklch,
     rgba(14, 10, 11, 0.88),
     rgba(127, 43, 63, 0.06) 42%,
     rgba(10, 10, 12, 0.15) 100%
@@ -693,7 +693,7 @@ body {
   height: clamp(8.5rem, 15vh, 10.5rem);
   border-radius: var(--radius-tile);
   background: var(--card-bg-gradient);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   box-shadow: var(--card-inner-shadow);
   overflow: hidden;
   text-decoration: none;
@@ -706,21 +706,21 @@ body {
 @media (min-width: 36em) {
   .location-card:hover {
     transform: scale(1.015);
-    border-color: rgba(153, 52, 76, 0.9);
+    border-color: var(--color-border-strong);
     box-shadow: var(--card-inner-shadow-hover);
   }
 }
 
 .location-card__map {
   position: absolute;
-  top: -60%;
-  left: -5%;
-  width: 110%;
-  height: 220%;
+  top: -115%;
+  left: -8%;
+  width: 116%;
+  height: 330%;
   border: 0;
   pointer-events: none;
-  opacity: 0.72;
-  filter: invert(90%) hue-rotate(180deg) contrast(95%) saturate(75%);
+  opacity: 0.56;
+  filter: invert(90%) hue-rotate(180deg) contrast(95%) saturate(65%);
   transition:
     transform 0.5s var(--ease-smooth),
     opacity 0.3s ease;
@@ -728,17 +728,18 @@ body {
 
 .location-card:hover .location-card__map {
   transform: scale(1.04);
-  opacity: 0.88;
+  opacity: 0.78;
 }
 
 .location-card__gradient {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
-    to top,
-    rgba(14, 10, 11, 0.86),
-    rgba(127, 43, 63, 0.06) 45%,
-    rgba(10, 10, 12, 0.15) 100%
+    180deg in oklch,
+    rgba(26, 26, 30, 0.32) 0%,
+    rgba(20, 20, 24, 0.55) 65%,
+    rgba(30, 19, 23, 0.9) 100%
   );
   box-shadow: var(--card-photo-inset);
   pointer-events: none;
@@ -747,11 +748,13 @@ body {
 .location-card__pin {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: translateY(-0.5rem);
   filter: drop-shadow(0 0.25rem 0.625rem rgba(0, 0, 0, 0.6));
+  pointer-events: none;
 }
 
 .location-card__label {
@@ -759,10 +762,12 @@ body {
   bottom: 0.85rem;
   left: 1.15rem;
   right: 1.15rem;
+  z-index: 2;
   margin: 0;
   font-size: clamp(0.8rem, 1.1vw, 0.9rem);
   font-weight: 600;
   color: var(--color-text);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -880,7 +885,7 @@ body {
 }
 
 .shop-filter-pill.is-active {
-  background: linear-gradient(180deg, #943249 0%, #6f2436 100%);
+  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
   border-color: rgba(255, 255, 255, 0.16);
   color: var(--color-text);
 }
@@ -1333,7 +1338,7 @@ body {
   pointer-events: auto;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999rem;
-  background: linear-gradient(180deg, #943249 0%, #6f2436 100%);
+  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: var(--color-text);
   font-family: inherit;
@@ -1356,7 +1361,7 @@ body {
 }
 
 .btn-fab:hover {
-  background: linear-gradient(180deg, #a63953 0%, #7f2b3f 100%);
+  background: linear-gradient(180deg in oklch, #a63953 0%, #7f2b3f 100%);
   animation: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -1841,7 +1846,7 @@ textarea.form-control {
   margin-top: 0.5rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-inner);
-  background: linear-gradient(180deg, #943249 0%, #6f2436 100%);
+  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 0.5rem 1.25rem rgba(127, 43, 63, 0.35);
@@ -1857,7 +1862,7 @@ textarea.form-control {
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #a63953 0%, #7f2b3f 100%);
+  background: linear-gradient(180deg in oklch, #a63953 0%, #7f2b3f 100%);
 }
 
 .btn-primary:active {
@@ -2145,4 +2150,155 @@ textarea.form-control {
   font-size: 0.88rem;
   line-height: 1.55;
   color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   15. CARROUSEL DE MODÈLES 3D (MOBILE & DESKTOP)
+   ========================================================================== */
+.viewer-card__canvas {
+  transition: opacity 0.25s ease;
+}
+
+.viewer-card__canvas.is-switching {
+  opacity: 0.2;
+}
+
+.viewer-header-bar {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.95rem;
+  right: 0.95rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.viewer-model-pill,
+.viewer-counter-pill {
+  padding: 0.38rem 0.85rem;
+  border-radius: 999rem;
+  background-color: rgba(17, 17, 17, 0.74);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.viewer-model-pill {
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72%;
+}
+
+.viewer-counter-pill {
+  color: var(--color-text-muted);
+  border-color: var(--color-border-strong);
+  flex-shrink: 0;
+}
+
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 999rem;
+  border: 1px solid var(--color-border);
+  background-color: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s var(--ease-smooth);
+}
+
+.viewer-arrow--prev {
+  left: 0.85rem;
+}
+
+.viewer-arrow--next {
+  right: 0.85rem;
+}
+
+.viewer-arrow:hover {
+  background-color: rgba(127, 43, 63, 0.45);
+  border-color: var(--color-border-strong);
+}
+
+.viewer-arrow:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.viewer-bottom-bar {
+  position: absolute;
+  bottom: 0.95rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.viewer-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999rem;
+  background-color: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--color-border);
+  pointer-events: auto;
+}
+
+.viewer-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 999rem;
+  background-color: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition:
+    width 0.25s var(--ease-smooth),
+    background-color 0.25s ease;
+}
+
+.viewer-dot.is-active {
+  width: 1.35rem;
+  background-color: var(--color-brand-hover);
+}
+
+.viewer-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 999rem;
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+  border: 1px solid var(--color-border-strong);
+  font-size: 0.73rem;
+  font-weight: 500;
+  white-space: nowrap;
 }

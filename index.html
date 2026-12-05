@@ -206,7 +206,7 @@
               class="bento-card bento-card--cover tilt-effect"
             >
               <img
-                src="media\images\identite\Bag_Chair_Mockup_Tadano.webp"
+                src="media/images/identite/Bag_Chair_Mockup_Tadano.webp"
                 width="800"
                 height="800"
                 loading="lazy"
@@ -275,25 +275,30 @@
             style="--delay: 300ms"
           >
             <h2 class="section-title mobile-section-heading">Mes Projets 3D</h2>
-            <div class="viewer-card">
-              <span class="viewer-top-badge" aria-hidden="true">
-                Aperçu 3D Interactif
-              </span>
-              <model-viewer
-                src="media/3d/plaquette tadano v2.glb"
-                alt="Modèle 3D interactif Tadano Craft"
-                auto-rotate
-                camera-controls
-                disable-pan
-                shadow-intensity="0.0"
-                environment-image="neutral"
-                exposure="0.7"
-                class="viewer-card__canvas"
+            <div class="viewer-card" id="viewerCard">
+              <!-- Barre supérieure : titre du modèle et compteur -->
+              <div class="viewer-header-bar">
+                <span class="viewer-model-pill" id="viewerModelTitle">
+                  Plaquette Tadano Craft
+                </span>
+                <span
+                  class="viewer-counter-pill"
+                  id="viewerCounter"
+                  aria-live="polite"
+                >
+                  1 / 2
+                </span>
+              </div>
+
+              <!-- Flèches Précédent / Suivant -->
+              <button
+                type="button"
+                class="viewer-arrow viewer-arrow--prev"
+                id="viewerPrevBtn"
+                aria-label="Modèle 3D précédent"
               >
-              </model-viewer>
-              <div class="viewer-badge">
                 <svg
-                  class="icon-sm text-brand animate-bounce"
+                  class="icon-sm"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -302,11 +307,82 @@
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
-                  ></path>
+                    stroke-width="2.2"
+                    d="M15 19l-7-7 7-7"
+                  />
                 </svg>
-                <span>Tournez à 360°</span>
+              </button>
+
+              <button
+                type="button"
+                class="viewer-arrow viewer-arrow--next"
+                id="viewerNextBtn"
+                aria-label="Modèle 3D suivant"
+              >
+                <svg
+                  class="icon-sm"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </button>
+
+              <!-- Visionneuse 3D unique -->
+              <model-viewer
+                id="studioModelViewer"
+                src="media/3d/plaquette tadano v2.glb"
+                alt="Plaquette Tadano Craft — Modèle 3D interactif"
+                camera-orbit="35deg 65deg 105%"
+                max-camera-orbit="auto 90deg auto"
+                auto-rotate
+                auto-rotate-delay="2500"
+                rotation-per-second="10deg"
+                camera-controls
+                disable-pan
+                disable-zoom
+                interaction-prompt="none"
+                tone-mapping="commerce"
+                shadow-intensity="0.7"
+                shadow-softness="0.8"
+                environment-image="neutral"
+                exposure="0.8"
+                class="viewer-card__canvas"
+              >
+              </model-viewer>
+
+              <!-- Barre inférieure : points de navigation + indication 360° -->
+              <div class="viewer-bottom-bar">
+                <div
+                  class="viewer-dots"
+                  id="viewerDots"
+                  role="tablist"
+                  aria-label="Choisir un modèle 3D"
+                ></div>
+                <div class="viewer-hint">
+                  <svg
+                    class="icon-sm text-brand animate-bounce"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
+                    ></path>
+                  </svg>
+                  <span>Tournez à 360°</span>
+                </div>
               </div>
             </div>
           </section>

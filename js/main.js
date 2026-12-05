@@ -614,3 +614,74 @@ document.addEventListener("DOMContentLoaded", () => {
     heroGif.src = gifs[Math.floor(Math.random() * gifs.length)];
   }
 });
+
+/* ==========================================================================
+   CARROUSEL DE MODÈLES 3D INTERACTIFS
+   ========================================================================== */
+const MODELS_3D = [
+  {
+    src: "media/3d/plaquette tadano v2.glb",
+    title: "Plaquette Tadano Craft",
+    alt: "Plaquette Tadano Craft — Modèle 3D interactif",
+  },
+  {
+    src: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
+    title: "Présentoir Jacob Haute Coiffure",
+    alt: "Présentoir 3D personnalisé Jacob Haute Coiffure — Tadano Craft",
+  },
+];
+
+function initStudio3DCarousel() {
+  const viewer = document.getElementById("studioModelViewer");
+  const titleEl = document.getElementById("viewerModelTitle");
+  const counterEl = document.getElementById("viewerCounter");
+  const prevBtn = document.getElementById("viewerPrevBtn");
+  const nextBtn = document.getElementById("viewerNextBtn");
+  const dotsContainer = document.getElementById("viewerDots");
+
+  if (!viewer || MODELS_3D.length === 0) return;
+
+  let currentIndex = 0;
+
+  // Génère les points de navigation automatiquement
+  dotsContainer.innerHTML = MODELS_3D.map(
+    (model, idx) =>
+      `<button type="button" class="viewer-dot ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Afficher ${model.title}"></button>`,
+  ).join("");
+
+  const dots = dotsContainer.querySelectorAll(".viewer-dot");
+
+  function showModel(index) {
+    currentIndex = (index + MODELS_3D.length) % MODELS_3D.length;
+    const item = MODELS_3D[currentIndex];
+
+    viewer.classList.add("is-switching");
+    titleEl.textContent = item.title;
+    counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
+
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("is-active", idx === currentIndex);
+    });
+
+    setTimeout(() => {
+      viewer.setAttribute("src", item.src);
+      viewer.setAttribute("alt", item.alt);
+      setTimeout(() => viewer.classList.remove("is-switching"), 600);
+    }, 150);
+  }
+
+  viewer.addEventListener("load", () => {
+    viewer.classList.remove("is-switching");
+  });
+
+  prevBtn?.addEventListener("click", () => showModel(currentIndex - 1));
+  nextBtn?.addEventListener("click", () => showModel(currentIndex + 1));
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      showModel(Number(dot.dataset.index));
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initStudio3DCarousel);
