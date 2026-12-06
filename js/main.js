@@ -529,56 +529,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // E. Inclinaison 3D directionnelle & halo lumineux sur les cartes
-  const tiltCards = document.querySelectorAll(".tilt-effect");
-  tiltCards.forEach((card) => {
-    let enterTimeout;
-
-    card.addEventListener("mousemove", (e) => {
-      if (window.innerWidth < 768) return;
-
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -6;
-      const rotateY = ((x - centerX) / centerX) * 6;
-
-      card.style.setProperty("--rotateX", `${rotateX.toFixed(2)}deg`);
-      card.style.setProperty("--rotateY", `${rotateY.toFixed(2)}deg`);
-      card.style.setProperty(
-        "--glareX",
-        `${((x / rect.width) * 100).toFixed(1)}%`,
-      );
-      card.style.setProperty(
-        "--glareY",
-        `${((y / rect.height) * 100).toFixed(1)}%`,
-      );
-    });
-
-    card.addEventListener("mouseenter", () => {
-      if (window.innerWidth < 768) return;
-      clearTimeout(enterTimeout);
-      enterTimeout = setTimeout(() => {
-        card.style.transition = "border-color 0.3s ease, box-shadow 0.35s ease";
-      }, 220);
-    });
-
-    card.addEventListener("mouseleave", () => {
-      if (window.innerWidth < 768) return;
-      clearTimeout(enterTimeout);
-      card.style.transition =
-        "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease";
-      card.style.setProperty("--rotateX", "0deg");
-      card.style.setProperty("--rotateY", "0deg");
-      card.style.setProperty("--glareX", "50%");
-      card.style.setProperty("--glareY", "50%");
-    });
-  });
-
-  // F. Bouton magnétique doux
+  // E. Bouton magnétique à la demande (0 % CPU au repos)
   const magneticBtn = document.getElementById("magneticBtn");
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -590,20 +541,58 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentY = 0;
     let targetX = 0;
     let targetY = 0;
+    let rafId = null;
+
+    function animateMagneticBtn() {
+      const ease = targetX === 0 && targetY === 0 ? 0.08 : 0.12;
+      currentX += (targetX - currentX) * ease;
+      currentY += (targetY - currentY) * ease;
+
+      if (
+        Math.abs(targetX - currentX) > 0.05 ||
+        Math.abs(targetY - currentY) > 0.05
+      ) {
+        magneticBtn.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+        if (magneticText) {
+          magneticText.style.transform = `translate3d(${(currentX * 0.25).toFixed(2)}px, ${(currentY * 0.25).toFixed(2)}px, 0)`;
+        }
+        rafId = requestAnimationFrame(animateMagneticBtn);
+      } else {
+        currentX = targetX;
+        currentY = targetY;
+        magneticBtn.style.transform =
+          targetX === 0 && targetY === 0
+            ? "translate3d(0, 0, 0)"
+            : `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+        if (magneticText) {
+          magneticText.style.transform =
+            targetX === 0 && targetY === 0
+              ? "translate3d(0, 0, 0)"
+              : `translate3d(${(currentX * 0.25).toFixed(2)}px, ${(currentY * 0.25).toFixed(2)}px, 0)`;
+        }
+        rafId = null;
+      }
+    }
+
+    function startMagneticLoop() {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(animateMagneticBtn);
+      }
+    }
 
     window.addEventListener(
       "mousemove",
       (e) => {
         if (window.innerWidth < 768) {
-          targetX = 0;
-          targetY = 0;
+          if (targetX !== 0 || targetY !== 0) {
+            targetX = 0;
+            targetY = 0;
+            startMagneticLoop();
+          }
           return;
         }
 
         const rect = magneticBtn.getBoundingClientRect();
-        const btnCenterX = rect.left + rect.width / 2;
-        const btnCenterY = rect.top + rect.height / 2;
-
         const margin = 32;
         const isNear =
           e.clientX >= rect.left - margin &&
@@ -612,49 +601,30 @@ document.addEventListener("DOMContentLoaded", () => {
           e.clientY <= rect.bottom + margin;
 
         if (isNear) {
-          const dx = e.clientX - btnCenterX;
-          const dy = e.clientY - btnCenterY;
-          targetX = Math.max(-8, Math.min(8, dx * 0.14));
-          targetY = Math.max(-5, Math.min(5, dy * 0.14));
-        } else {
+          const btnCenterX = rect.left + rect.width / 2;
+          const btnCenterY = rect.top + rect.height / 2;
+          targetX = Math.max(-8, Math.min(8, (e.clientX - btnCenterX) * 0.14));
+          targetY = Math.max(-5, Math.min(5, (e.clientY - btnCenterY) * 0.14));
+          startMagneticLoop();
+        } else if (targetX !== 0 || targetY !== 0) {
           targetX = 0;
           targetY = 0;
+          startMagneticLoop();
         }
       },
       { passive: true },
     );
 
     document.addEventListener("mouseleave", () => {
-      targetX = 0;
-      targetY = 0;
-    });
-
-    function animateMagneticBtn() {
-      const ease = targetX === 0 && targetY === 0 ? 0.04 : 0.055;
-      currentX += (targetX - currentX) * ease;
-      currentY += (targetY - currentY) * ease;
-
-      if (Math.abs(currentX) > 0.01 || Math.abs(currentY) > 0.01) {
-        magneticBtn.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
-        if (magneticText) {
-          magneticText.style.transform = `translate3d(${(currentX * 0.25).toFixed(2)}px, ${(currentY * 0.25).toFixed(2)}px, 0)`;
-        }
-      } else if (currentX !== 0 || currentY !== 0) {
-        currentX = 0;
-        currentY = 0;
-        magneticBtn.style.transform = "translate3d(0, 0, 0)";
-        if (magneticText) {
-          magneticText.style.transform = "translate3d(0, 0, 0)";
-        }
+      if (targetX !== 0 || targetY !== 0) {
+        targetX = 0;
+        targetY = 0;
+        startMagneticLoop();
       }
-
-      requestAnimationFrame(animateMagneticBtn);
-    }
-
-    animateMagneticBtn();
+    });
   }
 
-  // G. Rotation aléatoire du GIF d'en-tête
+  // F. Rotation aléatoire de la vidéo d'en-tête
   const heroGif = document.getElementById("heroGif");
   if (heroGif) {
     const gifs = [

@@ -281,10 +281,14 @@
   font-size: 0.7rem;
   font-weight: 800;
   background: linear-gradient(
-    180deg,
+    180deg in oklch,
     rgba(127, 43, 63, 0.65),
     rgba(30, 19, 23, 0.9)
   );
+}
+
+.form-checkbox.is-invalid {
+  color: #fca5a5;
 }
 
 /* Mise en page horizontale (2 colonnes) sur ordinateur */

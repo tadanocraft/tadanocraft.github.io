@@ -15,7 +15,7 @@ const CONFIG_BOUTIQUE = {
   iban: "BE00 0000 0000 0000",
 };
 
-// Ajoute ou modifie tes couleurs de filaments ici (en minuscules, sans accents)
+// Couleurs de filaments disponibles (en minuscules, sans accents)
 const COULEURS_FILAMENTS = {
   bordeaux: "#7f2b3f",
   "rouge bordeaux": "#7f2b3f",
@@ -37,53 +37,6 @@ const COULEURS_FILAMENTS = {
   transparent:
     "linear-gradient(135deg, rgba(255,255,255,0.65), rgba(255,255,255,0.12))",
 };
-
-// Catalogue de secours (affiché uniquement si Google Sheets est inaccessible)
-const PRODUITS_DEMONSTRATION = [
-  {
-    nom: "Porte-clés Tadano Craft",
-    categorie: "Accessoires",
-    prix: "8,00 €",
-    image:
-      "media/images/realisations/Tadano-Craft_Porte-cle.webp, media/images/realisations/Print-my-car.webp",
-    description:
-      "Porte-clés double couleur imprimé en 3D haute précision avec finition bordeaux et noir.",
-    options: "Bordeaux & Noir, Noir & Blanc",
-    delai: "2 à 3 jours",
-    statut: "Impression sur commande",
-    lien_paiement: "",
-    quantite_max: "20",
-    modele_3d: "media/3d/plaquette tadano v2.glb",
-  },
-  {
-    nom: "Boîte de Rangement Refermable",
-    categorie: "Objets 3D",
-    prix: "16,00 €",
-    image: "media/images/realisations/boite-refermable.webp",
-    description:
-      "Boîte compartimentée robuste avec couvercle coulissant, idéale pour bureau ou rangement.",
-    options: "Noir mat, Gris anthracite, Bordeaux",
-    delai: "3 à 5 jours",
-    statut: "Impression sur commande",
-    lien_paiement: "",
-    quantite_max: "5",
-    modele_3d: "",
-  },
-  {
-    nom: "Plaque Déco Print My Car",
-    categorie: "Auto / Moto",
-    prix: "24,00 €",
-    image: "media/images/realisations/Print-my-car.webp",
-    description:
-      "Silhouette automobile en relief imprimée en 3D pour passionnés et décoration murale.",
-    options: "",
-    delai: "3 à 5 jours",
-    statut: "En stock",
-    lien_paiement: "",
-    quantite_max: "3",
-    modele_3d: "",
-  },
-];
 
 /* ==========================================================================
    2. UTILITAIRES MÉDIAS, COULEURS, PRIX & CSV
@@ -266,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let galleryItems = [];
   let galleryIndex = 0;
   let galleryProductName = "";
+  let ignoreGalleryPopState = false;
 
   function renderGallerySlide(index) {
     if (galleryItems.length === 0) return;
@@ -280,11 +234,17 @@ document.addEventListener("DOMContentLoaded", () => {
           src="${item.src}"
           alt="Modèle 3D interactif — ${galleryProductName}"
           auto-rotate
+          auto-rotate-delay="2500"
+          rotation-per-second="10deg"
           camera-controls
           disable-pan
-          shadow-intensity="1"
+          disable-zoom
+          interaction-prompt="none"
+          tone-mapping="commerce"
+          shadow-intensity="0.7"
+          shadow-softness="0.8"
           environment-image="neutral"
-          exposure="0.6"
+          exposure="0.8"
         ></model-viewer>
       `;
     } else {
@@ -347,15 +307,38 @@ document.addEventListener("DOMContentLoaded", () => {
     galleryModal.classList.add("is-open");
     galleryModal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+
+    if (window.history && window.history.pushState) {
+      window.history.pushState({ tadanoGallery: true }, "");
+    }
   }
 
-  function closeProductGallery() {
+  function closeProductGallery(fromPopState = false) {
     if (!galleryModal || !galleryModal.classList.contains("is-open")) return;
     galleryModal.classList.remove("is-open");
     galleryModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     if (gallery3DContainer) gallery3DContainer.innerHTML = "";
+
+    if (
+      !fromPopState &&
+      window.history.state &&
+      window.history.state.tadanoGallery === true
+    ) {
+      ignoreGalleryPopState = true;
+      window.history.back();
+    }
   }
+
+  window.addEventListener("popstate", () => {
+    if (ignoreGalleryPopState) {
+      ignoreGalleryPopState = false;
+      return;
+    }
+    if (galleryModal && galleryModal.classList.contains("is-open")) {
+      closeProductGallery(true);
+    }
+  });
 
   if (galleryPrevBtn)
     galleryPrevBtn.addEventListener("click", () =>
@@ -366,17 +349,17 @@ document.addEventListener("DOMContentLoaded", () => {
       renderGallerySlide(galleryIndex + 1),
     );
   if (galleryCloseBtn)
-    galleryCloseBtn.addEventListener("click", closeProductGallery);
+    galleryCloseBtn.addEventListener("click", () => closeProductGallery(false));
   if (galleryModal) {
     galleryModal.addEventListener("click", (e) => {
-      if (e.target === galleryModal) closeProductGallery();
+      if (e.target === galleryModal) closeProductGallery(false);
     });
   }
 
   // Navigation clavier & swipe tactile dans la galerie
   document.addEventListener("keydown", (e) => {
     if (!galleryModal || !galleryModal.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeProductGallery();
+    if (e.key === "Escape") closeProductGallery(false);
     if (e.key === "ArrowLeft") renderGallerySlide(galleryIndex - 1);
     if (e.key === "ArrowRight") renderGallerySlide(galleryIndex + 1);
   });
@@ -555,7 +538,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     shopGrid.innerHTML = "";
-    if (shopEmpty) shopEmpty.hidden = filtered.length > 0;
+
+    if (shopEmpty) {
+      if (allProducts.length === 0) {
+        shopEmpty.textContent =
+          "Le catalogue est en cours de préparation. Revenez très vite ou contactez le studio pour une création sur mesure.";
+        shopEmpty.hidden = false;
+      } else if (filtered.length === 0) {
+        shopEmpty.textContent =
+          "Aucun article ne correspond à votre recherche pour le moment.";
+        shopEmpty.hidden = false;
+      } else {
+        shopEmpty.hidden = true;
+      }
+    }
 
     filtered.forEach((product) => {
       const badge = getStockBadgeConfig(product.statut);
@@ -622,8 +618,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Chargement du catalogue Google Sheets (sans produits de démonstration)
+  // Chargement du catalogue Google Sheets
   if (CONFIG_BOUTIQUE.urlCatalogueCSV) {
+    if (shopEmpty) {
+      shopEmpty.textContent = "Chargement des créations...";
+      shopEmpty.hidden = false;
+    }
+
     fetch(CONFIG_BOUTIQUE.urlCatalogueCSV)
       .then((res) => {
         if (!res.ok) throw new Error("Erreur chargement Google Sheets");
@@ -652,6 +653,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const emailInput = document.getElementById("orderEmail");
     const phoneInput = document.getElementById("orderPhone");
     const addressInput = document.getElementById("orderAddress");
+    const cgvCheckbox = document.getElementById("orderCgv");
+
+    function validateCgvCheckbox() {
+      if (!cgvCheckbox) return true;
+      const group = cgvCheckbox.closest(".form-group");
+      const label = cgvCheckbox.closest(".form-checkbox");
+      let errEl = group?.querySelector(".form-error");
+
+      if (!cgvCheckbox.checked) {
+        label?.classList.add("is-invalid");
+        if (group && !errEl) {
+          errEl = document.createElement("p");
+          errEl.className = "form-error";
+          group.appendChild(errEl);
+        }
+        if (errEl) {
+          errEl.textContent =
+            "Veuillez accepter les Conditions Générales de Vente pour commander.";
+        }
+        return false;
+      }
+
+      label?.classList.remove("is-invalid");
+      if (errEl) errEl.remove();
+      return true;
+    }
 
     if (nameInput)
       nameInput.addEventListener("blur", () =>
@@ -669,6 +696,8 @@ document.addEventListener("DOMContentLoaded", () => {
       addressInput.addEventListener("blur", () =>
         window.TadanoValidator.validateText(addressInput, 8),
       );
+    if (cgvCheckbox)
+      cgvCheckbox.addEventListener("change", validateCgvCheckbox);
 
     orderForm.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -677,8 +706,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const okEmail = window.TadanoValidator.validateEmail(emailInput);
       const okPhone = window.TadanoValidator.validatePhone(phoneInput, true);
       const okAddr = window.TadanoValidator.validateText(addressInput, 8);
+      const okCgv = validateCgvCheckbox();
 
-      if (!okName || !okEmail || !okPhone || !okAddr) return;
+      if (!okName || !okEmail || !okPhone || !okAddr || !okCgv) return;
 
       updateOrderTotals();
 

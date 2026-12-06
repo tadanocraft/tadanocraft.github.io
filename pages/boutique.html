@@ -10,6 +10,25 @@
     />
     <link rel="canonical" href="https://tadanocraft.com/pages/boutique.html" />
 
+    <!-- Open Graph -->
+    <meta
+      property="og:title"
+      content="La Boutique — Tadano Craft | Objets 3D &amp; Créations"
+    />
+    <meta
+      property="og:description"
+      content="Objets imprimés en 3D et créations conçus sur commande à Charleroi. Livraison locale ou envoi postal."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://tadanocraft.com/pages/boutique.html"
+    />
+    <meta
+      property="og:image"
+      content="https://tadanocraft.com/media/images/identite/Bag_Chair_Mockup_Tadano.webp"
+    />
+
     <!-- Visionneuse 3D Google (chargée uniquement pour les aperçus GLB) -->
     <script
       type="module"
@@ -25,7 +44,7 @@
     <div class="linktree-shell">
       <header class="shop-header animate-slide-up" style="--delay: 80ms">
         <span class="shop-eyebrow">Charleroi • Impressions 3D sur mesure</span>
-        <h1 class="shop-title">La Boutique Tadano Craft arrive bientôt!</h1>
+        <h1 class="shop-title">La Boutique — Créations &amp; Objets 3D</h1>
         <p class="shop-subtitle">
           Objets imprimés en 3D et créations conçus sur commande. Livraison par
           mes soins autour de Charleroi ou envoi postal partout en Belgique.
@@ -298,7 +317,7 @@
                     class="form-control"
                   >
                     <option
-                      value="Livraison par mes soins — Charleroi (< 15 km) (+ 2,00 €)"
+                      value="Livraison par mes soins — Charleroi (&lt; 15 km) (+ 2,00 €)"
                       data-fee="2"
                     >
                       Livraison par mes soins — Charleroi (&lt; 15 km) (+ 2,00
@@ -443,16 +462,24 @@
                   </div>
                 </details>
 
-                <label class="form-checkbox">
-                  <input type="checkbox" required />
-                  <span>
-                    J'ai lu et j'accepte les
-                    <a href="mentions-legales.html" target="_blank"
-                      >Conditions Générales de Vente</a
-                    >
-                    et les délais de fabrication.
-                  </span>
-                </label>
+                <div class="form-group">
+                  <label class="form-checkbox" for="orderCgv">
+                    <input
+                      id="orderCgv"
+                      type="checkbox"
+                      name="cgv"
+                      value="Acceptées"
+                      required
+                    />
+                    <span>
+                      J'ai lu et j'accepte les
+                      <a href="mentions-legales.html" target="_blank"
+                        >Conditions Générales de Vente</a
+                      >
+                      et les délais de fabrication. *
+                    </span>
+                  </label>
+                </div>
 
                 <button id="orderSubmitBtn" type="submit" class="btn-primary">
                   Valider ma commande
