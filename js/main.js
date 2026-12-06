@@ -1,7 +1,7 @@
 "use strict";
 
 /* ==========================================================================
-   1. CONFIGURATION GLOBALE DU STUDIO
+   1. CONFIGURATION STUDIO, MODÈLES 3D & LISTE EXPRESS RÉALISATIONS
    ========================================================================== */
 const STUDIO_CONFIG = {
   // Script Google Apps Script (Devis + Commandes)
@@ -12,6 +12,61 @@ const STUDIO_CONFIG = {
 };
 
 window.STUDIO_CONFIG = STUDIO_CONFIG;
+
+// Carrousel 3D de la page d'accueil (ajoute une ligne pour un nouveau fichier .glb)
+const MODELS_3D = [
+  {
+    src: "media/3d/plaquette tadano v2.glb",
+    title: "Plaquette Tadano Craft",
+    alt: "Plaquette Tadano Craft — Modèle 3D interactif",
+  },
+  {
+    src: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
+    title: "Présentoir Jacob Haute Coiffure",
+    alt: "Présentoir 3D personnalisé Jacob Haute Coiffure — Tadano Craft",
+  },
+];
+
+// Liste express « Mes Réalisations » : 1 ligne = 1 photo dans la galerie !
+// Dossier par défaut : media/images/realisations/
+const REALISATIONS_PORTFOLIO = [
+  {
+    file: "Pierret_Camionette.webp",
+    title: "Lettrage & habillage utilitaire — Pierret",
+    cat: "Design 2D",
+    alt: "Design graphique et lettrage publicitaire sur camionnette Pierret — Tadano Craft",
+  },
+  {
+    file: "boite-refermable.webp",
+    title: "Boîte de rangement texturée — Impression 3D",
+    cat: "Impression 3D",
+    alt: "Conception et impression 3D d'une boîte refermable sur mesure — Tadano Craft",
+  },
+  {
+    file: "Print-my-car.webp",
+    title: "Plaque déco en relief — Print My Car",
+    cat: "Impression 3D",
+    alt: "Modélisation et impression 3D automobile Print My Car — Tadano Craft",
+  },
+  {
+    file: "Tadano-Craft_Porte-cle.webp",
+    title: "Porte-clés bicolore sur mesure — Tadano Craft",
+    cat: "Impression 3D",
+    alt: "Porte-clés personnalisé imprimé en 3D aux couleurs Tadano Craft",
+  },
+  {
+    file: "ventilation.webp",
+    title: "Grille de ventilation technique — Pièce 3D sur mesure",
+    cat: "Impression 3D",
+    alt: "Pièce de ventilation technique conçue et imprimée en 3D sur mesure — Tadano Craft",
+  },
+  {
+    file: "Grand-Visuel-Noel.webp",
+    title: "Habillage vitrine grand format — Édition Noël",
+    cat: "Design 2D",
+    alt: "Création graphique grand format édition Noël — Tadano Craft",
+  },
+];
 
 /* ==========================================================================
    2. VALIDATION INTERACTIVE & FILTRE ANTI-TROLL (PARTAGÉ STUDIO + BOUTIQUE)
@@ -37,6 +92,15 @@ const MOTS_INTERDITS = [
   "qsdf",
   "wxcv",
 ];
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function normalizeText(str) {
   return String(str || "")
@@ -192,7 +256,7 @@ class TadanoHeader extends HTMLElement {
 customElements.define("tadano-header", TadanoHeader);
 
 /* ==========================================================================
-   4. GESTION DES MODALES, LIGHTBOX & PILE D'HISTORIQUE (MOBILE + PC)
+   4. GESTION DES MODALES, LIGHTBOX & VERROUILLAGE SCROLL (MOBILE + PC)
    ========================================================================== */
 const overlayStack = [];
 let ignoreNextPopState = false;
@@ -204,9 +268,28 @@ function removeFromStack(name) {
   }
 }
 
-function syncBodyScroll() {
-  document.body.style.overflow = overlayStack.length > 0 ? "hidden" : "";
+function setPageScrollLock(locked) {
+  const root = document.documentElement;
+  if (locked) {
+    if (!root.classList.contains("has-overlay-open")) {
+      const scrollbarWidth = window.innerWidth - root.clientWidth;
+      root.style.setProperty(
+        "--scrollbar-comp",
+        scrollbarWidth > 0 ? `${scrollbarWidth}px` : "0px",
+      );
+      root.classList.add("has-overlay-open");
+    }
+  } else {
+    root.classList.remove("has-overlay-open");
+    root.style.setProperty("--scrollbar-comp", "0px");
+  }
 }
+
+function syncBodyScroll() {
+  setPageScrollLock(overlayStack.length > 0);
+}
+
+window.setPageScrollLock = setPageScrollLock;
 
 function openModal(id) {
   const modal = document.getElementById(id);
@@ -358,9 +441,172 @@ window.addEventListener("popstate", () => {
 });
 
 /* ==========================================================================
-   5. INITIALISATION AU CHARGEMENT DE LA PAGE
+   5. RENDU AUTOMATIQUE DU PORTFOLIO « MES RÉALISATIONS » + FILTRES
+   ========================================================================== */
+function resolvePortfolioSrc(file) {
+  const clean = String(file || "").trim();
+  if (
+    clean.startsWith("http://") ||
+    clean.startsWith("https://") ||
+    clean.startsWith("media/") ||
+    clean.startsWith("/")
+  ) {
+    return clean;
+  }
+  return `media/images/realisations/${clean}`;
+}
+
+function initPortfolioGallery() {
+  const gridEl = document.getElementById("portfolioGrid");
+  const filtersEl = document.getElementById("portfolioFilters");
+
+  if (!gridEl || REALISATIONS_PORTFOLIO.length === 0) return;
+
+  let activeCat = "Tous";
+  const uniqueCats = [
+    ...new Set(REALISATIONS_PORTFOLIO.map((item) => item.cat).filter(Boolean)),
+  ];
+
+  function renderItems() {
+    const visibleItems =
+      activeCat === "Tous"
+        ? REALISATIONS_PORTFOLIO
+        : REALISATIONS_PORTFOLIO.filter((item) => item.cat === activeCat);
+
+    gridEl.innerHTML = visibleItems
+      .map((item) => {
+        const src = escapeHtml(resolvePortfolioSrc(item.file));
+        const title = escapeHtml(item.title || "Réalisation Tadano Craft");
+        const seoAlt = escapeHtml(
+          item.alt ||
+            `${item.title || "Création sur mesure"} — Réalisation ${item.cat || "Design & 3D"} par Tadano Craft à Charleroi`,
+        );
+
+        return `
+          <figure
+            class="masonry-item"
+            role="button"
+            tabindex="0"
+            data-lightbox-src="${src}"
+            data-lightbox-caption="${title}"
+          >
+            <img
+              src="${src}"
+              width="800"
+              height="800"
+              loading="lazy"
+              alt="${seoAlt}"
+            />
+            <figcaption class="masonry-item__caption">
+              ${title}
+            </figcaption>
+          </figure>
+        `;
+      })
+      .join("");
+  }
+
+  if (filtersEl) {
+    if (uniqueCats.length > 1) {
+      const allCats = ["Tous", ...uniqueCats];
+      filtersEl.innerHTML = allCats
+        .map(
+          (cat) => `
+            <button
+              type="button"
+              role="tab"
+              aria-selected="${cat === activeCat}"
+              class="shop-filter-pill ${cat === activeCat ? "is-active" : ""}"
+              data-portfolio-cat="${escapeHtml(cat)}"
+            >
+              ${escapeHtml(cat)}
+            </button>
+          `,
+        )
+        .join("");
+
+      filtersEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-portfolio-cat]");
+        if (!btn) return;
+
+        activeCat = btn.dataset.portfolioCat;
+        filtersEl.querySelectorAll("[data-portfolio-cat]").forEach((pill) => {
+          const isSelected = pill.dataset.portfolioCat === activeCat;
+          pill.classList.toggle("is-active", isSelected);
+          pill.setAttribute("aria-selected", String(isSelected));
+        });
+        renderItems();
+      });
+    } else {
+      filtersEl.hidden = true;
+    }
+  }
+
+  renderItems();
+}
+
+/* ==========================================================================
+   6. CARROUSEL DE MODÈLES 3D INTERACTIFS
+   ========================================================================== */
+function initStudio3DCarousel() {
+  const viewer = document.getElementById("studioModelViewer");
+  const titleEl = document.getElementById("viewerModelTitle");
+  const counterEl = document.getElementById("viewerCounter");
+  const prevBtn = document.getElementById("viewerPrevBtn");
+  const nextBtn = document.getElementById("viewerNextBtn");
+  const dotsContainer = document.getElementById("viewerDots");
+
+  if (!viewer || MODELS_3D.length === 0) return;
+
+  let currentIndex = 0;
+
+  dotsContainer.innerHTML = MODELS_3D.map(
+    (model, idx) =>
+      `<button type="button" class="viewer-dot ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Afficher ${escapeHtml(model.title)}"></button>`,
+  ).join("");
+
+  const dots = dotsContainer.querySelectorAll(".viewer-dot");
+
+  function showModel(index) {
+    currentIndex = (index + MODELS_3D.length) % MODELS_3D.length;
+    const item = MODELS_3D[currentIndex];
+
+    viewer.classList.add("is-switching");
+    titleEl.textContent = item.title;
+    counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
+
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("is-active", idx === currentIndex);
+    });
+
+    setTimeout(() => {
+      viewer.setAttribute("src", item.src);
+      viewer.setAttribute("alt", item.alt);
+      setTimeout(() => viewer.classList.remove("is-switching"), 600);
+    }, 150);
+  }
+
+  viewer.addEventListener("load", () => {
+    viewer.classList.remove("is-switching");
+  });
+
+  prevBtn?.addEventListener("click", () => showModel(currentIndex - 1));
+  nextBtn?.addEventListener("click", () => showModel(currentIndex + 1));
+
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      showModel(Number(dot.dataset.index));
+    });
+  });
+}
+
+/* ==========================================================================
+   7. INITIALISATION GLOBALE AU CHARGEMENT DE LA PAGE
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  initPortfolioGallery();
+  initStudio3DCarousel();
+
   if (window.location.hash === "#sur-mesure") {
     openModal("modalContact");
   }
@@ -635,73 +881,3 @@ document.addEventListener("DOMContentLoaded", () => {
     heroGif.src = gifs[Math.floor(Math.random() * gifs.length)];
   }
 });
-
-/* ==========================================================================
-   6. CARROUSEL DE MODÈLES 3D INTERACTIFS
-   ========================================================================== */
-const MODELS_3D = [
-  {
-    src: "media/3d/plaquette tadano v2.glb",
-    title: "Plaquette Tadano Craft",
-    alt: "Plaquette Tadano Craft — Modèle 3D interactif",
-  },
-  {
-    src: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
-    title: "Présentoir Jacob Haute Coiffure",
-    alt: "Présentoir 3D personnalisé Jacob Haute Coiffure — Tadano Craft",
-  },
-];
-
-function initStudio3DCarousel() {
-  const viewer = document.getElementById("studioModelViewer");
-  const titleEl = document.getElementById("viewerModelTitle");
-  const counterEl = document.getElementById("viewerCounter");
-  const prevBtn = document.getElementById("viewerPrevBtn");
-  const nextBtn = document.getElementById("viewerNextBtn");
-  const dotsContainer = document.getElementById("viewerDots");
-
-  if (!viewer || MODELS_3D.length === 0) return;
-
-  let currentIndex = 0;
-
-  dotsContainer.innerHTML = MODELS_3D.map(
-    (model, idx) =>
-      `<button type="button" class="viewer-dot ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Afficher ${model.title}"></button>`,
-  ).join("");
-
-  const dots = dotsContainer.querySelectorAll(".viewer-dot");
-
-  function showModel(index) {
-    currentIndex = (index + MODELS_3D.length) % MODELS_3D.length;
-    const item = MODELS_3D[currentIndex];
-
-    viewer.classList.add("is-switching");
-    titleEl.textContent = item.title;
-    counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
-
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle("is-active", idx === currentIndex);
-    });
-
-    setTimeout(() => {
-      viewer.setAttribute("src", item.src);
-      viewer.setAttribute("alt", item.alt);
-      setTimeout(() => viewer.classList.remove("is-switching"), 600);
-    }, 150);
-  }
-
-  viewer.addEventListener("load", () => {
-    viewer.classList.remove("is-switching");
-  });
-
-  prevBtn?.addEventListener("click", () => showModel(currentIndex - 1));
-  nextBtn?.addEventListener("click", () => showModel(currentIndex + 1));
-
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      showModel(Number(dot.dataset.index));
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", initStudio3DCarousel);

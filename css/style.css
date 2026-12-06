@@ -63,7 +63,7 @@
 }
 
 /* ==========================================================================
-   2. RESET & BASE GLOBALE
+   2. RESET, BASE GLOBALE & VERROUILLAGE DU SCROLL D'ARRIÈRE-PLAN
    ========================================================================== */
 *,
 *::before,
@@ -71,18 +71,36 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Bloque intégralement le défilement de l'index quand une modale est ouverte */
+html.has-overlay-open,
+html.has-overlay-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.has-overlay-open body,
+html.has-overlay-open .site-navbar {
+  padding-right: var(--scrollbar-comp, 0px);
 }
 
 ::selection {
@@ -95,6 +113,7 @@ body {
   width: 100%;
   min-height: 100vh;
   padding-bottom: 6.5rem;
+  overflow-x: clip;
   background-color: var(--color-bg);
   background-image:
     linear-gradient(
@@ -1329,7 +1348,7 @@ body {
     0 0 1.5rem rgba(127, 43, 63, 0.68);
 }
 
-/* Reflet diagonal unidirectionnel sur les cartes et boutons (sans halo souris) */
+/* Reflet diagonal unidirectionnel sur les cartes et boutons */
 .bento-card::after,
 .social-tile::after,
 .location-card::after,
@@ -1396,9 +1415,10 @@ body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(15, 15, 17, 0.96);
+  background-color: rgba(15, 15, 17, 0.98);
   display: flex;
   flex-direction: column;
+  overscroll-behavior: contain;
   transform: translate3d(0, 100%, 0);
   visibility: hidden;
   transition:
@@ -1415,12 +1435,13 @@ body {
   position: relative;
   height: 4rem;
   flex-shrink: 0;
-  background-color: rgba(24, 24, 28, 0.94);
+  background-color: rgba(24, 24, 28, 0.96);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 20;
+  touch-action: none;
 }
 
 .modal-header__title {
@@ -1439,6 +1460,8 @@ body {
 .modal-body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: clamp(1.5rem, 3vh, 2.5rem) 4% 4.5rem;
 }
 
@@ -1450,7 +1473,7 @@ body {
 .modal-intro {
   text-align: center;
   width: min(100%, 42rem);
-  margin: 0 auto 2.5rem;
+  margin: 0 auto 2rem;
 }
 
 .modal-intro__title {
@@ -1465,6 +1488,16 @@ body {
   color: var(--color-text-muted);
   font-size: 1.0625rem;
   line-height: 1.65;
+}
+
+/* Barre de filtres automatique dans Mes Réalisations */
+.portfolio-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 auto 1.75rem;
 }
 
 /* Grille Masonry (2 colonnes sur mobile pour Réalisations & Services) */
@@ -1689,6 +1722,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  overscroll-behavior: contain;
   background-color: rgba(0, 0, 0, 0.76);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1711,6 +1745,7 @@ body {
   max-height: 92vh;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   margin: 0 auto;
   border-radius: 1.75rem 1.75rem 0 0;
   background: var(--card-bg-gradient);
@@ -1904,6 +1939,7 @@ textarea.form-control {
   position: fixed;
   inset: 0;
   z-index: 60;
+  overscroll-behavior: contain;
   background-color: rgba(0, 0, 0, 0.94);
   display: flex;
   align-items: center;
