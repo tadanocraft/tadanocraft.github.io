@@ -66,6 +66,12 @@ const REALISATIONS_PORTFOLIO = [
     cat: "Design 2D",
     alt: "Création graphique grand format édition Noël — Tadano Craft",
   },
+  {
+    file: "JHC_Chevalet.webp",
+    title: "Présentoir avec lien pour RDV",
+    cat: "Design 2D",
+    alt: "Présentoir avec lien pour RDV",
+  },
 ];
 
 /* ==========================================================================
