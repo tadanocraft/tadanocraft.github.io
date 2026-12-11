@@ -152,7 +152,7 @@
                       d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"
                     />
                   </svg>
-                  <span>Galerie • Design 2D &amp; 3D</span>
+                  <span>Design 2D &amp; 3D</span>
                 </p>
               </div>
             </article>
@@ -195,7 +195,7 @@
                       d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"
                     />
                   </svg>
-                  <span>Galerie • Portfolio</span>
+                  <span>Portfolio</span>
                 </p>
               </div>
             </article>
@@ -269,7 +269,7 @@
             </a>
           </section>
 
-          <!-- Section 3D Interactive -->
+          <!-- Section 3D Interactive (Pleine largeur sous la grille 2x2 sur mobile) -->
           <section
             class="section-block viewer-section animate-slide-up"
             style="--delay: 300ms"
@@ -335,6 +335,15 @@
                 </svg>
               </button>
 
+              <!-- Bouclier de défilement mobile : laisse défiler la page tant qu'on ne tape pas sur l'objet -->
+              <div
+                id="viewerScrollGuard"
+                class="viewer-scroll-guard"
+                role="button"
+                tabindex="-1"
+                aria-label="Touchez pour manipuler le modèle 3D"
+              ></div>
+
               <!-- Visionneuse 3D unique -->
               <model-viewer
                 id="studioModelViewer"
@@ -358,7 +367,7 @@
               >
               </model-viewer>
 
-              <!-- Barre inférieure : points de navigation + indication 360° -->
+              <!-- Barre inférieure : points de navigation + bouton activation/verrouillage 3D -->
               <div class="viewer-bottom-bar">
                 <div
                   class="viewer-dots"
@@ -366,7 +375,12 @@
                   role="tablist"
                   aria-label="Choisir un modèle 3D"
                 ></div>
-                <div class="viewer-hint">
+                <button
+                  type="button"
+                  id="viewerHintBtn"
+                  class="viewer-hint"
+                  aria-pressed="false"
+                >
                   <svg
                     class="icon-sm text-brand animate-bounce"
                     fill="none"
@@ -381,8 +395,8 @@
                       d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
                     ></path>
                   </svg>
-                  <span>Tournez à 360°</span>
-                </div>
+                  <span id="viewerHintText">Tournez à 360°</span>
+                </button>
               </div>
             </div>
           </section>
@@ -497,7 +511,7 @@
       </main>
     </div>
 
-    <!-- Bouton d'action flottant -->
+    <!-- Bouton d'action flottant (affiché uniquement sur grand écran PC) -->
     <div class="fab-wrapper animate-slide-up" style="--delay: 500ms">
       <button
         id="magneticBtn"

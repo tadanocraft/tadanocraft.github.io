@@ -552,10 +552,14 @@ function initPortfolioGallery() {
 }
 
 /* ==========================================================================
-   6. CARROUSEL DE MODÈLES 3D INTERACTIFS
+   6. CARROUSEL 3D & BOUCLIER ANTI-BLOCAGE DU SCROLL SUR MOBILE
    ========================================================================== */
 function initStudio3DCarousel() {
+  const viewerCard = document.getElementById("viewerCard");
   const viewer = document.getElementById("studioModelViewer");
+  const scrollGuard = document.getElementById("viewerScrollGuard");
+  const hintBtn = document.getElementById("viewerHintBtn");
+  const hintText = document.getElementById("viewerHintText");
   const titleEl = document.getElementById("viewerModelTitle");
   const counterEl = document.getElementById("viewerCounter");
   const prevBtn = document.getElementById("viewerPrevBtn");
@@ -565,6 +569,63 @@ function initStudio3DCarousel() {
   if (!viewer || MODELS_3D.length === 0) return;
 
   let currentIndex = 0;
+
+  // Détecte les appareils tactiles (téléphones / tablettes)
+  const touchMedia = window.matchMedia("(hover: none), (pointer: coarse)");
+
+  function set3DInteractive(active) {
+    if (!viewerCard) return;
+    const isTouch = touchMedia.matches;
+
+    if (!isTouch) {
+      viewerCard.classList.remove("is-3d-active");
+      if (hintText) hintText.textContent = "Tournez à 360°";
+      if (hintBtn) hintBtn.setAttribute("aria-pressed", "false");
+      return;
+    }
+
+    viewerCard.classList.toggle("is-3d-active", active);
+    if (hintBtn) hintBtn.setAttribute("aria-pressed", String(active));
+    if (hintText) {
+      hintText.textContent = active
+        ? "Réactiver le défilement"
+        : "Touchez pour tourner à 360°";
+    }
+  }
+
+  // État initial adapté à l'écran (verrouillé pour le scroll sur téléphone)
+  set3DInteractive(false);
+  if (touchMedia.addEventListener) {
+    touchMedia.addEventListener("change", () => set3DInteractive(false));
+  }
+
+  // Un tap volontaire (sans glissement de scroll) sur le modèle déverrouille la 3D
+  scrollGuard?.addEventListener("click", () => {
+    set3DInteractive(true);
+  });
+
+  // Le badge du bas permet d'activer ou de reverrouiller la 3D en un tap
+  hintBtn?.addEventListener("click", (e) => {
+    if (!touchMedia.matches) return;
+    e.stopPropagation();
+    const currentlyActive = viewerCard?.classList.contains("is-3d-active");
+    set3DInteractive(!currentlyActive);
+  });
+
+  // Dès que le visiteur touche ailleurs en dehors de la carte 3D, le scroll redevient prioritaire
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (
+        viewerCard &&
+        viewerCard.classList.contains("is-3d-active") &&
+        !viewerCard.contains(e.target)
+      ) {
+        set3DInteractive(false);
+      }
+    },
+    { passive: true },
+  );
 
   dotsContainer.innerHTML = MODELS_3D.map(
     (model, idx) =>
@@ -781,7 +842,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // E. Bouton magnétique à la demande (0 % CPU au repos)
+  // E. Bouton magnétique à la demande (0 % CPU au repos — PC uniquement)
   const magneticBtn = document.getElementById("magneticBtn");
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -835,7 +896,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener(
       "mousemove",
       (e) => {
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 1024) {
           if (targetX !== 0 || targetY !== 0) {
             targetX = 0;
             targetY = 0;

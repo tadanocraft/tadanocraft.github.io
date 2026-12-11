@@ -53,7 +53,7 @@
   --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Rayons fluides */
-  --radius-card: clamp(1.5rem, 2.5vw, 2rem);
+  --radius-card: clamp(1.35rem, 2.5vw, 2rem);
   --radius-tile: 1rem;
   --radius-inner: 0.75rem;
 
@@ -130,6 +130,13 @@ html.has-overlay-open .site-navbar {
 @media (max-width: 47.99em) {
   .page-wrapper {
     background-attachment: scroll;
+  }
+}
+
+/* Réduction de la marge basse sur mobile et écrans courts (bouton flottant masqué) */
+@media (max-width: 63.99em), (max-height: 46em) {
+  .page-wrapper {
+    padding-bottom: 2.5rem;
   }
 }
 
@@ -301,7 +308,7 @@ html.has-overlay-open .site-navbar {
 .site-header {
   position: relative;
   text-align: center;
-  padding: clamp(5rem, 16vh, 10rem) 4% clamp(1.75rem, 4vh, 2.75rem);
+  padding: clamp(3.5rem, 11vh, 10rem) 4% clamp(1.5rem, 3.5vh, 2.75rem);
 }
 
 .header-hero-bg {
@@ -371,7 +378,7 @@ html.has-overlay-open .site-navbar {
 
 .main-container {
   width: 100%;
-  padding: 0 2%;
+  padding: 0 1%;
 }
 
 .studio-layout {
@@ -379,19 +386,13 @@ html.has-overlay-open .site-navbar {
 }
 
 /* ==========================================================================
-   4. GRILLE BENTO & CARTES LINKTREE
+   4. GRILLE BENTO 2x2 DÈS LE FORMAT TÉLÉPHONE
    ========================================================================== */
 .bento-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(0.875rem, 1.5vw, 1.25rem);
-  margin-bottom: clamp(2rem, 4vh, 2.75rem);
-}
-
-@media (min-width: 36em) {
-  .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.65rem, 2.2vw, 1.25rem);
+  margin-bottom: clamp(1.85rem, 4vh, 2.75rem);
 }
 
 .bento-card {
@@ -411,7 +412,7 @@ html.has-overlay-open .site-navbar {
     box-shadow 0.3s var(--ease-smooth);
 }
 
-@media (min-width: 36em) {
+@media (hover: hover) and (min-width: 36em) {
   .bento-card:hover {
     transform: translate3d(0, -0.22rem, 0);
     border-color: var(--color-border-strong);
@@ -556,6 +557,7 @@ html.has-overlay-open .site-navbar {
   bottom: 1.5rem;
   left: 0;
   right: 0;
+  padding: 0 0.75rem;
   text-align: center;
   z-index: 20;
   pointer-events: none;
@@ -591,8 +593,69 @@ html.has-overlay-open .site-navbar {
   color: var(--color-brand);
 }
 
+/* Calibrage précis des 4 cartes en 2x2 sur téléphone étroit (< 576px) */
+@media (max-width: 35.99em) {
+  .bento-card {
+    height: clamp(12.8rem, 47vw, 15.2rem);
+    border-radius: 1.25rem;
+  }
+
+  .bento-card--gallery {
+    padding: 0.8rem 0.65rem 0.9rem;
+  }
+
+  .card-stack {
+    height: clamp(6.7rem, 25.5vw, 8.2rem);
+    margin-top: 0.15rem;
+  }
+
+  .card-stack__img {
+    width: 80%;
+    border-radius: 0.6rem;
+  }
+
+  .bento-card__title {
+    font-size: clamp(0.95rem, 3.9vw, 1.08rem);
+    line-height: 1.2;
+  }
+
+  .bento-card__meta {
+    margin-top: 0.22rem;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+  }
+
+  .bento-card__meta .icon-sm {
+    width: 0.82rem;
+    height: 0.82rem;
+  }
+
+  .bento-card__overlay {
+    bottom: 0.9rem;
+    padding: 0 0.5rem;
+  }
+
+  .bento-card__subtitle {
+    margin-top: 0.18rem;
+    font-size: 0.72rem;
+  }
+
+  .insta-badge {
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.25rem 0.55rem;
+    gap: 0.28rem;
+    font-size: 0.65rem;
+  }
+
+  .insta-badge .icon-sm {
+    width: 0.78rem;
+    height: 0.78rem;
+  }
+}
+
 /* ==========================================================================
-   5. SECTIONS & VISIONNEUSE 3D
+   5. SECTIONS & VISIONNEUSE 3D (PLEINE LARGEUR SOUS LA GRILLE 2x2)
    ========================================================================== */
 .section-block {
   margin-bottom: clamp(2rem, 4vh, 2.75rem);
@@ -610,12 +673,17 @@ html.has-overlay-open .site-navbar {
 .viewer-card {
   position: relative;
   width: 100%;
-  height: clamp(21rem, 36vh, 26rem);
+  height: clamp(22.5rem, 44vh, 27.5rem);
   background: var(--card-bg-gradient);
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--card-inner-shadow);
   overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.viewer-card.is-3d-active {
+  border-color: var(--color-border-strong);
 }
 
 .viewer-top-badge {
@@ -626,6 +694,27 @@ html.has-overlay-open .site-navbar {
   width: 100%;
   height: 100%;
   outline: none;
+}
+
+/* Bouclier anti-blocage du scroll sur écran tactile */
+.viewer-scroll-guard {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  touch-action: pan-y;
+  cursor: grab;
+  background: transparent;
+}
+
+/* Désactivé sur ordinateur à souris ou quand le visiteur a touché le modèle 3D */
+@media (hover: hover) and (pointer: fine) {
+  .viewer-scroll-guard {
+    display: none;
+  }
+}
+
+.viewer-card.is-3d-active .viewer-scroll-guard {
+  pointer-events: none;
 }
 
 .viewer-badge {
@@ -1299,7 +1388,7 @@ html.has-overlay-open .site-navbar {
 }
 
 /* ==========================================================================
-   8. BOUTON FLOTTANT & REFLET LUMINEUX UNIDIRECTIONNEL (100 % GPU)
+   8. BOUTON FLOTTANT (UNIQUEMENT GRAND ÉCRAN) & REFLET GPU
    ========================================================================== */
 .fab-wrapper {
   position: fixed;
@@ -1310,6 +1399,13 @@ html.has-overlay-open .site-navbar {
   justify-content: center;
   z-index: 40;
   pointer-events: none;
+}
+
+/* Masqué sur téléphone, tablette et écrans courts */
+@media (max-width: 63.99em), (max-height: 46em) {
+  .fab-wrapper {
+    display: none !important;
+  }
 }
 
 .btn-fab {
@@ -2365,11 +2461,30 @@ textarea.form-control {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.38rem 0.9rem;
+  padding: 0.4rem 0.95rem;
   border-radius: 999rem;
-  background-color: rgba(12, 12, 14, 0.88);
+  background-color: rgba(12, 12, 14, 0.9);
   border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-family: inherit;
   font-size: 0.73rem;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.viewer-card.is-3d-active .viewer-hint {
+  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .viewer-hint {
+    pointer-events: none;
+    cursor: default;
+  }
 }
