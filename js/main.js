@@ -37,6 +37,12 @@ const REALISATIONS_PORTFOLIO = [
     alt: "Design graphique et lettrage publicitaire sur camionnette Pierret — Tadano Craft",
   },
   {
+    file: "JHC_Chevalet.webp",
+    title: "Présentoir comptoir avec QR code prise de RDV",
+    cat: "Impression 3D",
+    alt: "Présentoir comptoir imprimé en 3D avec QR code prise de RDV — Tadano Craft Charleroi",
+  },
+  {
     file: "boite-refermable.webp",
     title: "Boîte de rangement texturée — Impression 3D",
     cat: "Impression 3D",
@@ -47,6 +53,18 @@ const REALISATIONS_PORTFOLIO = [
     title: "Plaque déco en relief — Print My Car",
     cat: "Impression 3D",
     alt: "Modélisation et impression 3D automobile Print My Car — Tadano Craft",
+  },
+  {
+    file: "pot-de-pates-orange.webp",
+    title: "Pot de rangement sur mesure (Orange) — Impression 3D",
+    cat: "Impression 3D",
+    alt: "Pot de rangement alimentaire orange conçu et imprimé en 3D — Tadano Craft Charleroi",
+  },
+  {
+    file: "pot-de-pates-vert.webp",
+    title: "Pot de rangement sur mesure (Vert) — Impression 3D",
+    cat: "Impression 3D",
+    alt: "Pot de rangement alimentaire vert conçu et imprimé en 3D — Tadano Craft Charleroi",
   },
   {
     file: "Tadano-Craft_Porte-cle.webp",
@@ -65,12 +83,6 @@ const REALISATIONS_PORTFOLIO = [
     title: "Habillage vitrine grand format — Édition Noël",
     cat: "Design 2D",
     alt: "Création graphique grand format édition Noël — Tadano Craft",
-  },
-  {
-    file: "JHC_Chevalet.webp",
-    title: "Présentoir avec lien pour RDV",
-    cat: "Design 2D",
-    alt: "Présentoir avec lien pour RDV",
   },
 ];
 
@@ -570,7 +582,6 @@ function initStudio3DCarousel() {
 
   let currentIndex = 0;
 
-  // Détecte les appareils tactiles (téléphones / tablettes)
   const touchMedia = window.matchMedia("(hover: none), (pointer: coarse)");
 
   function set3DInteractive(active) {
@@ -593,18 +604,15 @@ function initStudio3DCarousel() {
     }
   }
 
-  // État initial adapté à l'écran (verrouillé pour le scroll sur téléphone)
   set3DInteractive(false);
   if (touchMedia.addEventListener) {
     touchMedia.addEventListener("change", () => set3DInteractive(false));
   }
 
-  // Un tap volontaire (sans glissement de scroll) sur le modèle déverrouille la 3D
   scrollGuard?.addEventListener("click", () => {
     set3DInteractive(true);
   });
 
-  // Le badge du bas permet d'activer ou de reverrouiller la 3D en un tap
   hintBtn?.addEventListener("click", (e) => {
     if (!touchMedia.matches) return;
     e.stopPropagation();
@@ -612,7 +620,6 @@ function initStudio3DCarousel() {
     set3DInteractive(!currentlyActive);
   });
 
-  // Dès que le visiteur touche ailleurs en dehors de la carte 3D, le scroll redevient prioritaire
   document.addEventListener(
     "touchstart",
     (e) => {
@@ -778,7 +785,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // D. Envoi du formulaire de contact sur mesure (avec validation interactive)
+  // D. Envoi du formulaire de contact sur mesure
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     const inputProjet = document.getElementById("inputProjet");
@@ -842,7 +849,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // E. Bouton magnétique à la demande (0 % CPU au repos — PC uniquement)
+  // E. Bouton magnétique à la demande (PC uniquement)
   const magneticBtn = document.getElementById("magneticBtn");
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",

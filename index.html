@@ -12,6 +12,17 @@
     />
     <link rel="canonical" href="https://tadanocraft.com/" />
 
+    <!-- Favicons (basés sur ton logo carré existant) -->
+    <link
+      rel="icon"
+      type="image/webp"
+      href="media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+    />
+
     <!-- Open Graph -->
     <meta
       property="og:title"
@@ -335,7 +346,7 @@
                 </svg>
               </button>
 
-              <!-- Bouclier de défilement mobile : laisse défiler la page tant qu'on ne tape pas sur l'objet -->
+              <!-- Bouclier de défilement mobile -->
               <div
                 id="viewerScrollGuard"
                 class="viewer-scroll-guard"
@@ -344,7 +355,7 @@
                 aria-label="Touchez pour manipuler le modèle 3D"
               ></div>
 
-              <!-- Visionneuse 3D unique -->
+              <!-- Visionneuse 3D unique (recul par défaut réglé à 130%) -->
               <model-viewer
                 id="studioModelViewer"
                 src="media/3d/plaquette tadano v2.glb"
@@ -826,7 +837,6 @@
             </p>
           </div>
 
-          <!-- Pastilles de filtrage générées automatiquement -->
           <div
             id="portfolioFilters"
             class="portfolio-filters"
@@ -834,7 +844,6 @@
             aria-label="Filtrer par type de réalisation"
           ></div>
 
-          <!-- Grille photo alimentée par REALISATIONS_PORTFOLIO dans js/main.js -->
           <div id="portfolioGrid" class="masonry-grid"></div>
         </div>
       </div>

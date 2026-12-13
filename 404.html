@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page introuvable (404) — Tadano Craft</title>
+    <meta
+      name="description"
+      content="La page demandée est introuvable. Retournez vers le studio de design 2D, d'impression 3D et la boutique Tadano Craft à Charleroi."
+    />
+    <meta name="robots" content="noindex, follow" />
+
+    <!-- Favicons -->
+    <link
+      rel="icon"
+      type="image/webp"
+      href="/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+    />
+
+    <link rel="stylesheet" href="/css/style.css" />
+
+    <style>
+      .error-shell {
+        min-height: calc(100vh - 11rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 2rem 0 1rem;
+      }
+
+      .error-card {
+        position: relative;
+        max-width: 36rem;
+        margin: 0 auto;
+        padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 4vw, 2.75rem);
+        border-radius: var(--radius-card);
+        background: var(--card-bg-gradient);
+        border: 1px solid var(--color-border-strong);
+        box-shadow: var(--card-inner-shadow);
+        text-align: center;
+        overflow: hidden;
+      }
+
+      .error-code {
+        margin: 0.25rem 0 0.5rem;
+        font-size: clamp(4.25rem, 14vw, 6.75rem);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        background: linear-gradient(
+          180deg in oklch,
+          #ffffff 15%,
+          #c25971 65%,
+          #7f2b3f 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .error-title {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.35rem, 3vw, 1.75rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .error-text {
+        margin: 0 auto 1.85rem;
+        max-width: 28rem;
+        color: var(--color-text-muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      .error-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 32em) {
+        .error-actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+      }
+
+      .error-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0;
+        width: auto;
+        min-width: 12.5rem;
+        padding: 0.9rem 1.4rem;
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+
+      .error-btn--ghost {
+        border-radius: var(--radius-inner);
+        border: 1px solid var(--color-border);
+        background-color: rgba(255, 255, 255, 0.04);
+        color: var(--color-text);
+        font-weight: 700;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .error-btn--ghost:hover {
+        background-color: rgba(127, 43, 63, 0.22);
+        border-color: var(--color-border-strong);
+      }
+    </style>
+  </head>
+  <body class="page-wrapper has-top-nav">
+    <!-- Barre de navigation avec liens absolus sûrs depuis n'importe quelle URL cassée -->
+    <nav class="site-navbar" aria-label="Navigation principale">
+      <div class="site-navbar__inner">
+        <a
+          href="/index.html"
+          class="site-navbar__brand"
+          aria-label="Accueil Tadano Craft"
+        >
+          <img
+            src="/media/images/identite/tranche1.webp"
+            alt="Tadano Craft"
+            width="180"
+            height="48"
+            class="site-navbar__logo"
+          />
+        </a>
+        <div class="site-navbar__links">
+          <a href="/index.html" class="site-navbar__link">Studio</a>
+          <a href="/pages/boutique.html" class="site-navbar__link">
+            <svg
+              class="icon-sm"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+              />
+            </svg>
+            <span>Boutique</span>
+          </a>
+          <a href="/index.html#sur-mesure" class="site-navbar__cta">Contact</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="linktree-shell">
+      <main class="main-container">
+        <div class="error-shell">
+          <section
+            class="error-card animate-slide-up"
+            aria-labelledby="errorTitle"
+          >
+            <span class="shop-eyebrow">Erreur 404 • Hors plateau</span>
+            <p class="error-code" aria-hidden="true">404</p>
+            <h1 id="errorTitle" class="error-title">
+              Cette pièce est introuvable
+            </h1>
+            <p class="error-text">
+              Le lien que vous avez suivi n'existe pas ou a été déplacé.
+              Retrouvez les services 2D, les créations 3D et la boutique
+              directement depuis l'accueil du studio.
+            </p>
+
+            <div class="error-actions">
+              <a href="/index.html" class="btn-primary error-btn">
+                Retourner au Studio
+              </a>
+              <a href="/pages/boutique.html" class="error-btn error-btn--ghost">
+                Voir la Boutique
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <footer class="site-footer">
+          <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <nav aria-label="Pied de page" class="site-footer__links">
+            <a href="/index.html">Le Studio</a>
+            <span>•</span>
+            <a href="/pages/boutique.html">La Boutique</a>
+            <span>•</span>
+            <a href="/pages/mentions-legales.html"
+              >Mentions légales &amp; CGV</a
+            >
+          </nav>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
