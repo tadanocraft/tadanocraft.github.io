@@ -299,7 +299,7 @@ html.has-overlay-open .site-navbar {
 .site-header {
   position: relative;
   text-align: center;
-  padding: clamp(3.5rem, 11vh, 10rem) 4% clamp(1.5rem, 3.5vh, 2.75rem);
+  padding: clamp(3.25rem, 10vh, 8.5rem) 4% clamp(1.5rem, 3.5vh, 2.5rem);
 }
 
 .header-hero-bg {
@@ -354,17 +354,26 @@ html.has-overlay-open .site-navbar {
   pointer-events: none;
 }
 
-.subtitle-header {
-  margin: clamp(0.85rem, 2vh, 1.35rem) 0 0;
-  color: var(--color-text-muted);
-  font-size: clamp(0.75rem, 1.1vw, 0.875rem);
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+/* Bulles sous le logo (visibles et équilibrées sur mobile comme sur PC) */
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: clamp(0.95rem, 2.2vh, 1.35rem);
 }
 
-.header-pills {
-  display: none;
+.header-pill {
+  padding: 0.38rem 0.88rem; /* au lieu de 0.3rem 0.75rem */
+  border-radius: 999rem;
+  background-color: rgba(24, 24, 28, 0.85);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--color-text-muted);
+  font-size: 0.8rem; /* au lieu de 0.72rem */
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .main-container {
@@ -377,7 +386,7 @@ html.has-overlay-open .site-navbar {
 }
 
 /* ==========================================================================
-   4. GRILLE BENTO 2x2 DÈS LE FORMAT TÉLÉPHONE
+   4. GRILLE BENTO 2x2 (TITRES REDESCENDUS EN BAS SANS SOUS-LÉGENDES)
    ========================================================================== */
 .bento-grid {
   display: grid;
@@ -419,14 +428,14 @@ html.has-overlay-open .site-navbar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(1.25rem, 2vw, 1.65rem);
+  padding: clamp(1.25rem, 2vw, 1.5rem);
 }
 
 .card-stack {
   position: relative;
   width: 100%;
-  height: clamp(10.5rem, 15vw, 13.5rem);
-  margin-top: 0.5rem;
+  height: clamp(11.25rem, 16vw, 14.25rem);
+  margin-top: 0.45rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -497,21 +506,15 @@ html.has-overlay-open .site-navbar {
 
 .bento-card__title {
   margin: 0;
-  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  font-size: clamp(
+    1.3rem,
+    2vw,
+    1.62rem
+  ); /* au lieu de clamp(1.2rem, 1.8vw, 1.45rem) */
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--color-text);
-}
-
-.bento-card__meta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  margin: 0.3rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  font-weight: 500;
 }
 
 .bento-card__bg {
@@ -533,7 +536,7 @@ html.has-overlay-open .site-navbar {
   inset: 0;
   background: linear-gradient(
     to top in oklch,
-    rgba(14, 10, 11, 0.88),
+    rgba(14, 10, 11, 0.9),
     rgba(127, 43, 63, 0.06) 42%,
     rgba(10, 10, 12, 0.15) 100%
   );
@@ -541,22 +544,16 @@ html.has-overlay-open .site-navbar {
   pointer-events: none;
 }
 
+/* Aligné au même niveau bas que .bento-card--gallery */
 .bento-card__overlay {
   position: absolute;
-  bottom: 1.5rem;
+  bottom: clamp(1.25rem, 2vw, 1.5rem);
   left: 0;
   right: 0;
   padding: 0 0.75rem;
   text-align: center;
   z-index: 20;
   pointer-events: none;
-}
-
-.bento-card__subtitle {
-  margin: 0.25rem 0 0;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #d4d4d8;
 }
 
 .insta-badge {
@@ -584,17 +581,17 @@ html.has-overlay-open .site-navbar {
 
 @media (max-width: 35.99em) {
   .bento-card {
-    height: clamp(12.8rem, 47vw, 15.2rem);
+    height: clamp(12.2rem, 45vw, 14.5rem);
     border-radius: 1.25rem;
   }
 
   .bento-card--gallery {
-    padding: 0.8rem 0.65rem 0.9rem;
+    padding: 0.8rem 0.65rem 0.95rem;
   }
 
   .card-stack {
-    height: clamp(6.7rem, 25.5vw, 8.2rem);
-    margin-top: 0.15rem;
+    height: clamp(7.2rem, 27vw, 8.8rem);
+    margin-top: 0.2rem;
   }
 
   .card-stack__img {
@@ -603,29 +600,16 @@ html.has-overlay-open .site-navbar {
   }
 
   .bento-card__title {
-    font-size: clamp(0.95rem, 3.9vw, 1.08rem);
-    line-height: 1.2;
-  }
-
-  .bento-card__meta {
-    margin-top: 0.22rem;
-    gap: 0.25rem;
-    font-size: 0.72rem;
-  }
-
-  .bento-card__meta .icon-sm {
-    width: 0.82rem;
-    height: 0.82rem;
+    font-size: clamp(
+      1.05rem,
+      4.3vw,
+      1.2rem
+    ); /* au lieu de clamp(0.96rem, 4vw, 1.1rem) */
   }
 
   .bento-card__overlay {
-    bottom: 0.9rem;
+    bottom: 0.95rem;
     padding: 0 0.5rem;
-  }
-
-  .bento-card__subtitle {
-    margin-top: 0.18rem;
-    font-size: 0.72rem;
   }
 
   .insta-badge {
@@ -823,7 +807,7 @@ html.has-overlay-open .site-navbar {
     180deg in oklch,
     rgba(26, 26, 30, 0.32) 0%,
     rgba(20, 20, 24, 0.55) 65%,
-    rgba(30, 19, 23, 0.9) 100%
+    rgba(30, 19, 23, 0.92) 100%
   );
   box-shadow: var(--card-photo-inset);
   pointer-events: none;
@@ -836,7 +820,7 @@ html.has-overlay-open .site-navbar {
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(-0.5rem);
+  transform: translateY(-0.6rem);
   filter: drop-shadow(0 0.25rem 0.625rem rgba(0, 0, 0, 0.6));
   pointer-events: none;
 }
@@ -848,8 +832,9 @@ html.has-overlay-open .site-navbar {
   right: 1.15rem;
   z-index: 2;
   margin: 0;
-  font-size: clamp(0.8rem, 1.1vw, 0.9rem);
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem);
   font-weight: 600;
+  line-height: 1.35;
   color: var(--color-text);
   pointer-events: none;
 }
@@ -1268,24 +1253,15 @@ html.has-overlay-open .site-navbar {
     width: clamp(22rem, 50%, 38rem);
   }
 
-  .header-pills {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1.1rem;
+  .header-pill {
+    padding: 0.42rem 1.05rem; /* au lieu de 0.35rem 0.9rem */
+    font-size: 0.86rem; /* au lieu de 0.75rem */
+    letter-spacing: 0.04em;
   }
 
   .header-pill {
     padding: 0.35rem 0.9rem;
-    border-radius: 999rem;
-    background-color: rgba(24, 24, 28, 0.85);
-    border: 1px solid var(--color-border);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    color: var(--color-text-muted);
     font-size: 0.75rem;
-    font-weight: 600;
     letter-spacing: 0.04em;
   }
 
@@ -1310,7 +1286,7 @@ html.has-overlay-open .site-navbar {
   }
 
   .card-stack {
-    height: clamp(10.75rem, 11.5vw, 13rem);
+    height: clamp(11.5rem, 12.2vw, 13.75rem);
   }
 
   .mobile-section-heading {
