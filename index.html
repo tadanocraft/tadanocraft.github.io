@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TADANO CRAFT — Studio Design 2D &amp; Création 3D à Charleroi</title>
+    <title>Tadano Craft — Design graphique &amp; impression 3D à Charleroi</title>
     <meta
       name="description"
       content="Studio de design 2D, création 3D et impression sur mesure à Charleroi. Logos, identités visuelles, supports PLV et livraison locale ou envoi."
@@ -24,7 +24,7 @@
     <!-- Open Graph -->
     <meta
       property="og:title"
-      content="TADANO CRAFT | Design 2D, Création 3D &amp; Boutique"
+      content="Tadano Craft — Design graphique &amp; impression 3D à Charleroi"
     />
     <meta
       property="og:description"
@@ -97,21 +97,32 @@
           <img
             src="media/images/identite/tranche1.webp"
             alt="TADANO CRAFT — Studio Design 2D et Création 3D à Charleroi"
-            width="1000"
-            height="1000"
+            width="1420"
+            height="758"
             loading="eager"
             class="logo-header"
           />
-          <h1 class="sr-only">
-            Tadano Craft — Studio Design 2D, Création 3D et Impression sur
-            mesure à Charleroi
+          <h1 class="header-tagline">
+            Design graphique &amp; impression&nbsp;3D sur mesure, à Charleroi
           </h1>
-          <div class="header-pills">
-            <span class="header-pill">Charleroi, Belgique</span>
-            <span class="header-pill">Design 2D</span>
-            <span class="header-pill">Création 3D</span>
-            <span class="header-pill">Impression sur mesure</span>
+          <div class="header-actions">
+            <button
+              type="button"
+              class="btn-hero"
+              data-modal-open="modalContact"
+            >
+              Demander un devis
+            </button>
+            <a href="#realisations" class="btn-hero btn-hero--ghost"
+              >Voir les réalisations</a
+            >
           </div>
+          <ul class="header-pills" aria-label="Les engagements de l'atelier">
+            <li class="header-pill">Atelier local</li>
+            <li class="header-pill">Création sur mesure</li>
+            <li class="header-pill">Impression 3D en 3 à 5 jours</li>
+            <li class="header-pill">Main propre ou envoi</li>
+          </ul>
         </div>
       </header>
 
@@ -246,20 +257,16 @@
             class="section-block viewer-section animate-slide-up"
             style="--delay: 300ms"
           >
-            <h2 class="section-title mobile-section-heading">Mes Projets 3D</h2>
+            <h2 class="section-title mobile-section-heading">Mes projets 3D</h2>
             <div class="viewer-card" id="viewerCard">
               <!-- Barre supérieure : titre du modèle et compteur -->
               <div class="viewer-header-bar">
-                <span class="viewer-model-pill" id="viewerModelTitle">
-                  Plaquette Tadano Craft
-                </span>
+                <span class="viewer-model-pill" id="viewerModelTitle"></span>
                 <span
                   class="viewer-counter-pill"
                   id="viewerCounter"
                   aria-live="polite"
-                >
-                  1 / 2
-                </span>
+                ></span>
               </div>
 
               <!-- Flèches Précédent / Suivant -->
@@ -319,8 +326,6 @@
               <!-- Visionneuse 3D unique -->
               <model-viewer
                 id="studioModelViewer"
-                src="media/3d/plaquette tadano v2.glb"
-                alt="Plaquette Tadano Craft — Modèle 3D interactif"
                 camera-orbit="35deg 65deg 130%"
                 max-camera-orbit="auto 90deg 160%"
                 auto-rotate
@@ -344,7 +349,7 @@
                 <div
                   class="viewer-dots"
                   id="viewerDots"
-                  role="tablist"
+                  role="group"
                   aria-label="Choisir un modèle 3D"
                 ></div>
                 <button
@@ -371,6 +376,32 @@
                 </button>
               </div>
             </div>
+            <button type="button" id="viewerSimilarBtn" class="viewer-cta">
+              Un projet comme celui-ci ?
+              <strong>Demander un devis</strong>
+            </button>
+          </section>
+
+          <!-- Aperçu des réalisations (rempli par js/main.js : featured: true) -->
+          <section
+            id="realisations"
+            class="section-block work-section animate-slide-up"
+            style="--delay: 350ms"
+            aria-labelledby="titleWork"
+          >
+            <div class="work-section__head">
+              <h2 id="titleWork" class="section-title">
+                Réalisations récentes
+              </h2>
+              <button
+                type="button"
+                class="btn-text work-section__all"
+                data-modal-open="modalRealisations"
+              >
+                Tout voir →
+              </button>
+            </div>
+            <div id="workPreview" class="work-grid"></div>
           </section>
 
           <!-- Section Contact et Infos -->
@@ -397,7 +428,7 @@
                       d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
                     />
                   </svg>
-                  <span>Mail</span>
+                  <span>E-mail</span>
                 </a>
                 <a
                   href="https://www.facebook.com/profile.php?id=61594055529093"
@@ -437,17 +468,14 @@
                 </a>
               </div>
 
-              <a
-                href="https://www.google.com/maps/place/Charleroi"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="location-card tilt-effect"
-              >
+              <div class="location-card tilt-effect">
                 <iframe
                   src="https://maps.google.com/maps?q=Charleroi,+Belgique&amp;t=&amp;z=11&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
-                  title="Carte Google Maps — Livraison Charleroi et alentours"
+                  title="Carte Google Maps — Atelier basé à Charleroi"
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
+                  tabindex="-1"
+                  aria-hidden="true"
                   class="location-card__map"
                 >
                 </iframe>
@@ -465,9 +493,17 @@
                   </svg>
                 </div>
                 <h3 class="location-card__label">
-                  Livraison en main propre + envoi • Charleroi et alentours
+                  Basé à Charleroi • Rendez-vous dans la région ou envoi en
+                  Belgique
                 </h3>
-              </a>
+                <a
+                  href="https://www.google.com/maps/place/Charleroi"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="location-card__link"
+                  aria-label="Voir Charleroi sur Google Maps"
+                ></a>
+              </div>
             </div>
           </section>
         </div>
@@ -484,14 +520,14 @@
     </div>
 
     <!-- Bouton d'action flottant (affiché uniquement sur grand écran PC) -->
-    <div class="fab-wrapper animate-slide-up" style="--delay: 500ms">
+    <div class="fab-wrapper is-hidden">
       <button
         id="magneticBtn"
         type="button"
         class="btn-fab"
         data-modal-open="modalContact"
       >
-        <span class="btn-fab__text">Discutons de votre projet</span>
+        <span class="btn-fab__text">Demander un devis</span>
       </button>
     </div>
 
@@ -505,7 +541,7 @@
       aria-hidden="true"
     >
       <div class="modal-header">
-        <h2 id="titleServices" class="modal-header__title">Mes Services</h2>
+        <h2 id="titleServices" class="modal-header__title">Mes services</h2>
         <button
           type="button"
           class="btn-close"
@@ -532,12 +568,10 @@
       <div class="modal-body no-scrollbar">
         <div class="modal-container">
           <div class="modal-intro">
-            <h3 class="modal-intro__title">Design Graphique 2D &amp; 3D</h3>
+            <h3 class="modal-intro__title">Du visuel à l'objet</h3>
             <p class="modal-intro__text">
-              Je donne vie à l'image de votre marque grâce à des visuels
-              percutants et sur mesure. Création de logo, identité visuelle
-              complète, ou encore modélisation 3D : je conçois des outils
-              visuels qui marquent les esprits.
+              Je dessine votre image de marque et je la fabrique en 3D : un
+              seul interlocuteur, du premier croquis à la pièce finie.
             </p>
           </div>
 
@@ -549,17 +583,15 @@
                   width="800"
                   height="1000"
                   loading="lazy"
-                  alt="Design Graphique, création de logo et identité visuelle Tadano Craft"
+                  alt="Design graphique, création de logo et identité visuelle Tadano Craft"
                 />
               </div>
               <figcaption class="masonry-item__body">
-                <h4 class="masonry-item__title">Design Graphique</h4>
+                <h4 class="masonry-item__title">Design graphique</h4>
                 <p class="masonry-item__desc">
-                  Je donne vie à l'image de votre marque grâce à des visuels
-                  percutants et sur mesure. Création de logo, identité visuelle
-                  complète, charte graphique, supports imprimés ou visuels pour
-                  le web : je conçois tout ce dont vous avez besoin en design 2D
-                  pour affirmer votre identité et marquer les esprits.
+                  Logo, identité visuelle, charte graphique, flyers, cartes de
+                  visite, lettrage de véhicule ou de vitrine. Vous recevez des
+                  fichiers prêts pour l'impression et le web.
                 </p>
               </figcaption>
             </figure>
@@ -576,14 +608,12 @@
               </div>
               <figcaption class="masonry-item__body">
                 <h4 class="masonry-item__title">
-                  Impression 3D &amp; Conception
+                  Impression 3D &amp; conception
                 </h4>
                 <p class="masonry-item__desc">
-                  Donnez une seconde vie à vos objets ou concrétisez vos idées !
-                  Grâce à l'impression 3D, je répare vos équipements du
-                  quotidien en reproduisant des pièces cassées ou introuvables.
-                  Je conçois et fabrique également des pièces sur mesure pour
-                  répondre à tous vos besoins techniques ou créatifs.
+                  Pièce cassée ou introuvable, objet personnalisé, prototype :
+                  je modélise et j'imprime à la demande. Fabrication en 3 à 5
+                  jours ouvrables (à titre indicatif).
                 </p>
               </figcaption>
             </figure>
@@ -600,15 +630,12 @@
               </div>
               <figcaption class="masonry-item__body">
                 <h4 class="masonry-item__title">
-                  Supports Visuels 3D &amp; Marketing
+                  Supports PLV &amp; marketing
                 </h4>
                 <p class="masonry-item__desc">
-                  Démarquez-vous lors de vos événements et en boutique !
-                  J'utilise la fabrication 3D pour concevoir des objets
-                  publicitaires et PLV originaux et personnalisés : stands
-                  d'exposition, supports de cartes de visite, chevalets NFC pour
-                  récolter vos avis clients, et bien d'autres éléments pour
-                  booster votre visibilité.
+                  Chevalets NFC / QR pour récolter des avis Google, présentoirs
+                  de comptoir, porte-cartes de visite, éléments de stand : des
+                  supports à vos couleurs, en boutique comme en salon.
                 </p>
               </figcaption>
             </figure>
@@ -651,9 +678,8 @@
                   Vectorisation complexe
                 </h5>
                 <p class="complementary-card__desc">
-                  Remise au propre haute définition de logos anciens, croquis ou
-                  illustrations détaillées en fichiers vectoriels prêts pour
-                  tout support.
+                  Un vieux logo, un croquis ou une illustration redessinés en
+                  vectoriel, nets à toutes les tailles.
                 </p>
               </article>
 
@@ -676,8 +702,7 @@
                 <h5 class="complementary-card__title">Stickers</h5>
                 <p class="complementary-card__desc">
                   Autocollants découpés à la forme, étiquettes produits et
-                  stickers promotionnels sur mesure pour vos packagings,
-                  événements ou votre communication.
+                  stickers promotionnels pour vos emballages ou événements.
                 </p>
               </article>
 
@@ -698,12 +723,11 @@
                   </svg>
                 </div>
                 <h5 class="complementary-card__title">
-                  Goodies &amp; Accessoires
+                  Goodies &amp; accessoires
                 </h5>
                 <p class="complementary-card__desc">
-                  Tours de cou (lanières), accessoires d'événements et objets
-                  personnalisés aux couleurs de votre marque pour vos équipes ou
-                  clients.
+                  Tours de cou, accessoires d'événements et objets aux couleurs
+                  de votre marque, pour vos équipes ou vos clients.
                 </p>
               </article>
             </div>
@@ -711,40 +735,38 @@
 
           <div class="method-box">
             <div>
-              <h4 class="method-box__heading text-brand">La Méthode</h4>
+              <h4 class="method-box__heading text-brand">La méthode</h4>
               <ul class="method-list">
                 <li>
-                  <strong>1. Brief :</strong> Analyse de vos besoins et de votre
-                  cible.
+                  <strong>1. Échange :</strong> vos besoins, votre public, votre
+                  budget.
                 </li>
                 <li>
-                  <strong>2. Moodboard :</strong> Validation de la direction
-                  artistique.
+                  <strong>2. Direction :</strong> une piste visuelle validée
+                  ensemble.
                 </li>
                 <li>
-                  <strong>3. Conception :</strong> Présentation des maquettes et
-                  ajustements finaux.
+                  <strong>3. Conception :</strong> maquettes ou prototype, puis
+                  ajustements.
                 </li>
                 <li>
-                  <strong>4. Livraison :</strong> Fichiers et/ou impressions
-                  prêts selon votre demande.
+                  <strong>4. Livraison :</strong> fichiers finaux et/ou pièces
+                  imprimées.
                 </li>
               </ul>
             </div>
             <div class="method-box__cta">
-              <h4 class="method-box__heading">
-                Envie de donner vie à vos projets ?
-              </h4>
+              <h4 class="method-box__heading">Un projet en tête ?</h4>
               <p class="method-box__desc">
-                Design graphique, impression 3D ou création sur mesure : parlons
-                ensemble de vos idées pour les concrétiser.
+                Décrivez-le en quelques clics, je vous réponds avec une
+                proposition.
               </p>
               <button
                 type="button"
                 class="btn-light"
                 data-switch-modal="modalServices:modalContact"
               >
-                Contactez-moi
+                Demander un devis
               </button>
             </div>
           </div>
@@ -763,7 +785,7 @@
     >
       <div class="modal-header">
         <h2 id="titleRealisations" class="modal-header__title">
-          Mes Réalisations
+          Mes réalisations
         </h2>
         <button
           type="button"
@@ -791,10 +813,10 @@
       <div class="modal-body no-scrollbar">
         <div class="modal-container">
           <div class="modal-intro">
-            <h3 class="modal-intro__title">Portfolio Récent</h3>
+            <h3 class="modal-intro__title">Portfolio récent</h3>
             <p class="modal-intro__text">
-              Sélection de créations graphiques 2D, marquages véhicules et
-              pièces imprimées en 3D sur mesure.
+              Créations graphiques, marquages de véhicules et pièces imprimées
+              en 3D. Touchez une photo pour l'agrandir.
             </p>
           </div>
 
@@ -847,125 +869,322 @@
             Un projet en tête ?
           </h2>
           <p class="modal-dialog__subtitle">
-            Laissez-moi vos coordonnées, je vous recontacte rapidement.
+            4 petites étapes, moins d'une minute.
           </p>
 
-          <form id="contactForm" class="contact-form">
-            <div class="form-group">
-              <label for="inputTypeProjet" class="form-label"
-                >Type de projet</label
-              >
-              <select
-                id="inputTypeProjet"
-                name="type_projet"
-                class="form-control"
-              >
-                <option value="Design Graphique 2D / Logo">
-                  Design Graphique 2D / Logo
-                </option>
-                <option value="Impression 3D / Pièce sur mesure">
-                  Impression 3D / Pièce sur mesure
-                </option>
-                <option value="Support PLV / Chevalet NFC">
-                  Support PLV / Chevalet NFC
-                </option>
-                <option value="Stickers, Goodies ou Vectorisation">
-                  Stickers, Goodies ou Vectorisation
-                </option>
-                <option value="Autre demande">Autre demande</option>
-              </select>
+          <!-- Progression du formulaire -->
+          <div class="form-progress" aria-hidden="true">
+            <div class="form-progress__bar">
+              <span class="form-progress__segment is-current"></span>
+              <span class="form-progress__segment"></span>
+              <span class="form-progress__segment"></span>
+              <span class="form-progress__segment"></span>
             </div>
+            <p class="form-progress__label">
+              Étape <span id="stepCurrent">1</span> sur 4
+            </p>
+          </div>
 
-            <div class="form-group">
-              <label for="inputProjet" class="form-label"
-                >Votre idée de projet *</label
-              >
-              <textarea
-                id="inputProjet"
-                name="projet"
-                rows="3"
-                required
-                class="form-control"
-                placeholder="Décrivez votre besoin..."
-              ></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="contactName" class="form-label"
-                >Nom &amp; Prénom</label
-              >
-              <input
-                id="contactName"
-                type="text"
-                name="nom"
-                class="form-control"
-                placeholder="Pour savoir à qui m'adresser"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="inputEmail" class="form-label">Votre E-mail *</label>
-              <input
-                id="inputEmail"
-                type="email"
-                name="email"
-                required
-                class="form-control"
-                placeholder="contact@exemple.com"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="inputPhone" class="form-label"
-                >Numéro de téléphone (Facultatif)</label
-              >
-              <input
-                id="inputPhone"
-                type="tel"
-                name="phone"
-                class="form-control"
-                placeholder="04..."
-              />
-            </div>
-
-            <details class="form-advanced">
-              <summary class="form-advanced__summary">
-                Options avancées / Informations professionnelles (Facultatif)
-              </summary>
-              <div class="form-advanced__content">
-                <div class="form-group">
-                  <label for="contactCompany" class="form-label"
-                    >Nom de l'entreprise / ASBL</label
-                  >
+          <!-- Champs envoyés au script : type_projet, projet, nom, email, phone, societe, tva -->
+          <form id="contactForm" class="contact-form" novalidate>
+            <!-- Étape 1 : type de projet -->
+            <fieldset class="form-step" data-step="1">
+              <legend class="form-step__question" tabindex="-1">
+                Quel est votre projet ?
+              </legend>
+              <div class="choice-grid">
+                <label class="choice-card">
                   <input
-                    id="contactCompany"
-                    type="text"
-                    name="societe"
-                    class="form-control"
-                    placeholder="Ex. Atelier Dupont SRL"
+                    type="radio"
+                    name="etape_type"
+                    value="Design Graphique 2D / Logo"
+                    data-precisions="design"
+                    class="sr-only"
                   />
-                </div>
+                  <span class="choice-card__body">
+                    <svg
+                      class="icon-md choice-card__icon"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                      />
+                    </svg>
+                    <span class="choice-card__title">Design graphique</span>
+                    <span class="choice-card__desc"
+                      >Logo, identité visuelle, supports imprimés</span
+                    >
+                  </span>
+                </label>
 
-                <div class="form-group">
-                  <label for="contactVat" class="form-label"
-                    >Numéro de TVA</label
-                  >
+                <label class="choice-card">
                   <input
-                    id="contactVat"
-                    type="text"
-                    name="tva"
-                    class="form-control"
-                    placeholder="Ex. BE 0123.456.789"
+                    type="radio"
+                    name="etape_type"
+                    value="Impression 3D / Pièce sur mesure"
+                    data-precisions="impression3d"
+                    class="sr-only"
                   />
-                </div>
+                  <span class="choice-card__body">
+                    <svg
+                      class="icon-md choice-card__icon"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                      />
+                    </svg>
+                    <span class="choice-card__title">Impression 3D</span>
+                    <span class="choice-card__desc"
+                      >Pièce sur mesure, réparation, objet perso</span
+                    >
+                  </span>
+                </label>
+
+                <label class="choice-card">
+                  <input
+                    type="radio"
+                    name="etape_type"
+                    value="Support PLV / Chevalet NFC"
+                    data-precisions="plv"
+                    class="sr-only"
+                  />
+                  <span class="choice-card__body">
+                    <svg
+                      class="icon-md choice-card__icon"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
+                      />
+                    </svg>
+                    <span class="choice-card__title">Support PLV / NFC</span>
+                    <span class="choice-card__desc"
+                      >Chevalet avis Google, présentoir comptoir</span
+                    >
+                  </span>
+                </label>
+
+                <label class="choice-card">
+                  <input
+                    type="radio"
+                    name="etape_type"
+                    value="Stickers, Goodies ou Vectorisation"
+                    data-precisions="autre"
+                    class="sr-only"
+                  />
+                  <span class="choice-card__body">
+                    <svg
+                      class="icon-md choice-card__icon"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                      />
+                    </svg>
+                    <span class="choice-card__title">Autre demande</span>
+                    <span class="choice-card__desc"
+                      >Stickers, goodies, vectorisation…</span
+                    >
+                  </span>
+                </label>
               </div>
-            </details>
+            </fieldset>
 
-            <button id="submitBtn" type="submit" class="btn-primary">
-              Envoyer ma demande
-            </button>
+            <!-- Étape 2 : précision + délai (ajoutés à type_projet / projet à l'envoi) -->
+            <fieldset class="form-step" data-step="2" hidden>
+              <legend class="form-step__question" tabindex="-1">
+                Pouvez-vous préciser ?
+              </legend>
+              <p class="form-step__label">Plutôt…</p>
+              <div id="precisionChips" class="chip-group"></div>
+
+              <p class="form-step__label">Pour quand ?</p>
+              <div class="chip-group">
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name="etape_delai"
+                    value="Pas pressé"
+                    class="sr-only"
+                  />
+                  <span>Pas pressé</span>
+                </label>
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name="etape_delai"
+                    value="Dans le mois"
+                    class="sr-only"
+                  />
+                  <span>Dans le mois</span>
+                </label>
+                <label class="chip">
+                  <input
+                    type="radio"
+                    name="etape_delai"
+                    value="Urgent"
+                    class="sr-only"
+                  />
+                  <span>Urgent</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Étape 3 : description -->
+            <fieldset class="form-step" data-step="3" hidden>
+              <legend class="form-step__question" tabindex="-1">
+                Décrivez votre idée
+              </legend>
+              <div class="form-group">
+                <label for="inputProjet" class="sr-only"
+                  >Votre idée de projet</label
+                >
+                <textarea
+                  id="inputProjet"
+                  name="projet"
+                  rows="4"
+                  required
+                  class="form-control"
+                  placeholder="Quelques mots suffisent : dimensions, couleurs, quantité, inspiration..."
+                ></textarea>
+              </div>
+            </fieldset>
+
+            <!-- Étape 4 : coordonnées -->
+            <fieldset class="form-step" data-step="4" hidden>
+              <legend class="form-step__question" tabindex="-1">
+                Où puis-je vous répondre ?
+              </legend>
+              <p id="formRecap" class="form-recap"></p>
+
+              <div class="form-group">
+                <label for="contactName" class="form-label"
+                  >Nom &amp; Prénom</label
+                >
+                <input
+                  id="contactName"
+                  type="text"
+                  name="nom"
+                  autocomplete="name"
+                  class="form-control"
+                  placeholder="Pour savoir à qui m'adresser"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inputEmail" class="form-label"
+                  >Votre E-mail *</label
+                >
+                <input
+                  id="inputEmail"
+                  type="email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  class="form-control"
+                  placeholder="contact@exemple.com"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inputPhone" class="form-label"
+                  >Numéro de téléphone (Facultatif)</label
+                >
+                <input
+                  id="inputPhone"
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  class="form-control"
+                  placeholder="04..."
+                />
+              </div>
+
+              <details class="form-advanced">
+                <summary class="form-advanced__summary">
+                  Informations professionnelles (Facultatif)
+                </summary>
+                <div class="form-advanced__content">
+                  <div class="form-group">
+                    <label for="contactCompany" class="form-label"
+                      >Nom de l'entreprise / ASBL</label
+                    >
+                    <input
+                      id="contactCompany"
+                      type="text"
+                      name="societe"
+                      autocomplete="organization"
+                      class="form-control"
+                      placeholder="Ex. Atelier Dupont SRL"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="contactVat" class="form-label"
+                      >Numéro de TVA</label
+                    >
+                    <input
+                      id="contactVat"
+                      type="text"
+                      name="tva"
+                      class="form-control"
+                      placeholder="Ex. BE 0123.456.789"
+                    />
+                  </div>
+                </div>
+              </details>
+            </fieldset>
+
+            <!-- Navigation entre les étapes -->
+            <div class="form-nav">
+              <button
+                id="stepBackBtn"
+                type="button"
+                class="btn-text"
+                hidden
+              >
+                ← Retour
+              </button>
+              <button
+                id="stepNextBtn"
+                type="button"
+                class="btn-primary"
+                hidden
+              >
+                Continuer
+              </button>
+              <button id="submitBtn" type="submit" class="btn-primary" hidden>
+                Envoyer ma demande
+              </button>
+            </div>
             <p id="successMsg" class="form-success" hidden>
-              Message envoyé avec succès !
+              Merci ! Votre demande est bien envoyée, je vous recontacte
+              rapidement.
             </p>
           </form>
         </div>
@@ -1005,11 +1224,19 @@
       <div class="lightbox__content">
         <img
           id="lightbox-img"
-          src=""
           class="lightbox__img"
           alt="Aperçu agrandi"
         />
         <p id="lightbox-caption" class="lightbox__caption" hidden></p>
+        <button
+          type="button"
+          id="lightboxSimilarBtn"
+          class="btn-similar"
+          data-similar-open
+          hidden
+        >
+          Demander un projet similaire
+        </button>
       </div>
     </div>
 

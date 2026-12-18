@@ -141,13 +141,16 @@ function parseCSV(text) {
   }
 
   if (rows.length < 2) return [];
-  const headers = rows[0].map((h) =>
-    h
+  // Alias tolérés pour les titres de colonnes du Google Sheets
+  const HEADER_ALIASES = { modeles_3d: "modele_3d" };
+  const headers = rows[0].map((h) => {
+    const key = h
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .replace(/\s+/g, "_"),
-  );
+      .replace(/\s+/g, "_");
+    return HEADER_ALIASES[key] || key;
+  });
 
   return rows.slice(1).map((cells) => {
     const item = {};

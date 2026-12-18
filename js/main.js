@@ -14,73 +14,84 @@ const STUDIO_CONFIG = {
 window.STUDIO_CONFIG = STUDIO_CONFIG;
 
 // Carrousel 3D de la page d'accueil (ajoute une ligne pour un nouveau fichier .glb)
+// contact : type pré-sélectionné par « Demander un devis » (design, impression3d, plv, autre)
 const MODELS_3D = [
   {
     src: "media/3d/plaquette tadano v2.glb",
     title: "Plaquette Tadano Craft",
     alt: "Plaquette Tadano Craft — Modèle 3D interactif",
+    contact: "impression3d",
   },
   {
     src: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
     title: "Présentoir Jacob Haute Coiffure",
     alt: "Présentoir 3D personnalisé Jacob Haute Coiffure — Tadano Craft",
+    contact: "plv",
   },
 ];
 
-// Liste express « Mes Réalisations » : 1 ligne = 1 photo dans la galerie !
+// Liste express « Mes réalisations » : 1 ligne = 1 photo dans la galerie !
 // Dossier par défaut : media/images/realisations/
+// featured: true → affichée aussi dans « Réalisations récentes » sur l'accueil (4 max)
+// contact : type pré-sélectionné par « Demander un projet similaire »
+//           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
   {
     file: "Pierret_Camionette.webp",
-    title: "Lettrage & habillage utilitaire — Pierret",
+    title: "Lettrage utilitaire — Pierret",
     cat: "Design 2D",
     alt: "Design graphique et lettrage publicitaire sur camionnette Pierret — Tadano Craft",
+    featured: true,
   },
   {
     file: "JHC_Chevalet.webp",
-    title: "Présentoir comptoir avec QR code prise de RDV",
+    title: "Chevalet QR de prise de RDV — Jacob Haute Coiffure",
     cat: "Impression 3D",
     alt: "Présentoir comptoir imprimé en 3D avec QR code prise de RDV — Tadano Craft Charleroi",
+    featured: true,
+    contact: "plv",
   },
   {
     file: "boite-refermable.webp",
-    title: "Boîte de rangement texturée — Impression 3D",
+    title: "Boîte de rangement texturée",
     cat: "Impression 3D",
     alt: "Conception et impression 3D d'une boîte refermable sur mesure — Tadano Craft",
+    featured: true,
   },
   {
     file: "Print-my-car.webp",
     title: "Plaque déco en relief — Print My Car",
     cat: "Impression 3D",
     alt: "Modélisation et impression 3D automobile Print My Car — Tadano Craft",
+    featured: true,
   },
   {
     file: "pot-de-pates-orange.webp",
-    title: "Pot de rangement sur mesure (Orange) — Impression 3D",
+    title: "Pot de rangement sur mesure (orange)",
     cat: "Impression 3D",
     alt: "Pot de rangement alimentaire orange conçu et imprimé en 3D — Tadano Craft Charleroi",
   },
   {
     file: "pot-de-pates-vert.webp",
-    title: "Pot de rangement sur mesure (Vert) — Impression 3D",
+    title: "Pot de rangement sur mesure (vert)",
     cat: "Impression 3D",
     alt: "Pot de rangement alimentaire vert conçu et imprimé en 3D — Tadano Craft Charleroi",
   },
   {
     file: "Tadano-Craft_Porte-cle.webp",
-    title: "Porte-clés bicolore sur mesure — Tadano Craft",
+    title: "Porte-clés bicolore Tadano Craft",
     cat: "Impression 3D",
     alt: "Porte-clés personnalisé imprimé en 3D aux couleurs Tadano Craft",
   },
   {
     file: "ventilation.webp",
-    title: "Grille de ventilation technique — Pièce 3D sur mesure",
+    title: "Grille de ventilation technique",
     cat: "Impression 3D",
     alt: "Pièce de ventilation technique conçue et imprimée en 3D sur mesure — Tadano Craft",
   },
   {
     file: "Grand-Visuel-Noel.webp",
-    title: "Habillage vitrine grand format — Édition Noël",
+    title: "Habillage de vitrine grand format — Noël",
     cat: "Design 2D",
     alt: "Création graphique grand format édition Noël — Tadano Craft",
   },
@@ -127,12 +138,12 @@ function normalizeText(str) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+const FORBIDDEN_REGEX = new RegExp(
+  `(^|[^a-z0-9])(${MOTS_INTERDITS.join("|")})([^a-z0-9]|$)`,
+);
+
 function containsForbiddenWord(str) {
-  const clean = normalizeText(str);
-  return MOTS_INTERDITS.some((word) => {
-    const regex = new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`, "i");
-    return regex.test(clean);
-  });
+  return FORBIDDEN_REGEX.test(normalizeText(str));
 }
 
 function setFieldError(input, message) {
@@ -250,7 +261,7 @@ class TadanoHeader extends HTMLElement {
             <img
               src="${base}media/images/identite/tranche1.webp"
               alt="Tadano Craft"
-              width="180"
+              width="90"
               height="48"
               class="site-navbar__logo"
             />
@@ -309,41 +320,50 @@ function syncBodyScroll() {
 
 window.setPageScrollLock = setPageScrollLock;
 
+function setOverlayVisible(el, visible) {
+  el.classList.toggle("is-open", visible);
+  el.setAttribute("aria-hidden", String(!visible));
+}
+
+// Ajoute un calque à la pile + une entrée d'historique (bouton Retour mobile)
+function pushOverlay(name) {
+  removeFromStack(name);
+  overlayStack.push(name);
+  syncBodyScroll();
+  window.history.pushState({ tadanoDepth: overlayStack.length }, "");
+}
+
+// Retire un calque de la pile et consomme son entrée d'historique si besoin
+function popOverlay(name, fromPopState) {
+  removeFromStack(name);
+  syncBodyScroll();
+  if (!fromPopState && window.history.state?.tadanoDepth > overlayStack.length) {
+    ignoreNextPopState = true;
+    window.history.back();
+  }
+}
+
+function closeTopOverlay(fromPopState = false) {
+  const topOverlay = overlayStack[overlayStack.length - 1];
+  if (topOverlay === "lightbox") {
+    closeLightbox(fromPopState);
+  } else if (topOverlay) {
+    closeModal(topOverlay, fromPopState);
+  }
+}
+
 function openModal(id) {
   const modal = document.getElementById(id);
   if (!modal || modal.classList.contains("is-open")) return;
-
-  modal.classList.add("is-open");
-  modal.setAttribute("aria-hidden", "false");
-
-  removeFromStack(id);
-  overlayStack.push(id);
-  syncBodyScroll();
-
-  if (window.history && window.history.pushState) {
-    window.history.pushState({ tadanoDepth: overlayStack.length }, "");
-  }
+  setOverlayVisible(modal, true);
+  pushOverlay(id);
 }
 
 function closeModal(id, fromPopState = false) {
   const modal = document.getElementById(id);
   if (!modal || !modal.classList.contains("is-open")) return;
-
-  modal.classList.remove("is-open");
-  modal.setAttribute("aria-hidden", "true");
-
-  removeFromStack(id);
-  syncBodyScroll();
-
-  if (
-    !fromPopState &&
-    window.history.state &&
-    typeof window.history.state.tadanoDepth === "number" &&
-    window.history.state.tadanoDepth > overlayStack.length
-  ) {
-    ignoreNextPopState = true;
-    window.history.back();
-  }
+  setOverlayVisible(modal, false);
+  popOverlay(id, fromPopState);
 }
 
 function switchModal(fromId, toId) {
@@ -351,26 +371,40 @@ function switchModal(fromId, toId) {
   const toModal = document.getElementById(toId);
   if (!toModal) return;
 
-  if (fromModal && fromModal.classList.contains("is-open")) {
-    fromModal.classList.remove("is-open");
-    fromModal.setAttribute("aria-hidden", "true");
+  if (fromModal?.classList.contains("is-open")) {
+    setOverlayVisible(fromModal, false);
     removeFromStack(fromId);
   }
 
+  // Remplace l'entrée d'historique au lieu d'en ajouter une
   setTimeout(() => {
-    toModal.classList.add("is-open");
-    toModal.setAttribute("aria-hidden", "false");
+    setOverlayVisible(toModal, true);
     removeFromStack(toId);
     overlayStack.push(toId);
     syncBodyScroll();
-
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState({ tadanoDepth: overlayStack.length }, "");
-    }
+    window.history.replaceState({ tadanoDepth: overlayStack.length }, "");
   }, 260);
 }
 
-function openLightbox(src, caption = "") {
+// Remplace le calque du dessus par un autre, sur la même entrée d'historique
+// (le bouton Retour ramène alors au calque d'en dessous)
+function swapTopOverlay(toId) {
+  const toEl = document.getElementById(toId);
+  if (!toEl) return;
+
+  const fromId = overlayStack[overlayStack.length - 1];
+  const fromEl = fromId && document.getElementById(fromId);
+  if (fromEl) setOverlayVisible(fromEl, false);
+  if (fromId) removeFromStack(fromId);
+
+  setOverlayVisible(toEl, true);
+  removeFromStack(toId);
+  overlayStack.push(toId);
+  syncBodyScroll();
+  window.history.replaceState({ tadanoDepth: overlayStack.length }, "");
+}
+
+function openLightbox(src, caption = "", similar = null) {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
@@ -378,27 +412,22 @@ function openLightbox(src, caption = "") {
 
   lightboxImg.src = src;
   lightboxImg.alt = caption || "Aperçu agrandi";
-
   if (lightboxCaption) {
-    if (caption) {
-      lightboxCaption.textContent = caption;
-      lightboxCaption.hidden = false;
-    } else {
-      lightboxCaption.textContent = "";
-      lightboxCaption.hidden = true;
-    }
+    lightboxCaption.textContent = caption;
+    lightboxCaption.hidden = !caption;
   }
 
-  lightbox.classList.add("is-open");
-  lightbox.setAttribute("aria-hidden", "false");
+  // Bouton « Demander un projet similaire » (photos du portfolio)
+  const similarBtn = document.getElementById("lightboxSimilarBtn");
+  if (similarBtn) {
+    similarBtn.hidden = !similar;
+    similarBtn.dataset.similarType = similar?.type || "";
+    similarBtn.dataset.similarSubject = similar?.subject || "";
+  }
 
+  setOverlayVisible(lightbox, true);
   if (overlayStack[overlayStack.length - 1] !== "lightbox") {
-    overlayStack.push("lightbox");
-    syncBodyScroll();
-
-    if (window.history && window.history.pushState) {
-      window.history.pushState({ tadanoDepth: overlayStack.length }, "");
-    }
+    pushOverlay("lightbox");
   }
 }
 
@@ -410,29 +439,16 @@ function closeLightbox(fromPopState = false) {
     return;
   }
 
-  lightbox.classList.remove("is-open");
-  lightbox.setAttribute("aria-hidden", "true");
+  setOverlayVisible(lightbox, false);
+  popOverlay("lightbox", fromPopState);
 
-  removeFromStack("lightbox");
-  syncBodyScroll();
-
-  if (
-    !fromPopState &&
-    window.history.state &&
-    typeof window.history.state.tadanoDepth === "number" &&
-    window.history.state.tadanoDepth > overlayStack.length
-  ) {
-    ignoreNextPopState = true;
-    window.history.back();
-  }
-
+  // Vide l'image après l'animation de fermeture
   setTimeout(() => {
-    if (!lightbox.classList.contains("is-open")) {
-      lightboxImg.src = "";
-      if (lightboxCaption) {
-        lightboxCaption.textContent = "";
-        lightboxCaption.hidden = true;
-      }
+    if (lightbox.classList.contains("is-open")) return;
+    lightboxImg.removeAttribute("src");
+    if (lightboxCaption) {
+      lightboxCaption.textContent = "";
+      lightboxCaption.hidden = true;
     }
   }, 300);
 }
@@ -447,15 +463,7 @@ window.addEventListener("popstate", () => {
     ignoreNextPopState = false;
     return;
   }
-
-  const topOverlay = overlayStack[overlayStack.length - 1];
-  if (!topOverlay) return;
-
-  if (topOverlay === "lightbox") {
-    closeLightbox(true);
-  } else {
-    closeModal(topOverlay, true);
-  }
+  closeTopOverlay(true);
 });
 
 /* ==========================================================================
@@ -472,6 +480,59 @@ function resolvePortfolioSrc(file) {
     return clean;
   }
   return `media/images/realisations/${clean}`;
+}
+
+function contactTypeFor(item) {
+  return item.contact || (item.cat === "Design 2D" ? "design" : "impression3d");
+}
+
+// Attributs communs : zoom photo + « Demander un projet similaire »
+function portfolioTileAttrs(item) {
+  const src = escapeHtml(resolvePortfolioSrc(item.file));
+  const title = escapeHtml(item.title || "Réalisation Tadano Craft");
+  return `role="button" tabindex="0"
+    data-lightbox-src="${src}"
+    data-lightbox-caption="${title}"
+    data-similar-type="${contactTypeFor(item)}"
+    data-similar-subject="${title}"`;
+}
+
+function portfolioAlt(item) {
+  return escapeHtml(
+    item.alt ||
+      `${item.title || "Création sur mesure"} — Réalisation ${item.cat || "Design & 3D"} par Tadano Craft à Charleroi`,
+  );
+}
+
+function initWorkPreview() {
+  const previewEl = document.getElementById("workPreview");
+  if (!previewEl) return;
+
+  const featured = REALISATIONS_PORTFOLIO.filter((item) => item.featured);
+  const items = (featured.length ? featured : REALISATIONS_PORTFOLIO).slice(
+    0,
+    4,
+  );
+
+  previewEl.innerHTML = items
+    .map(
+      (item) => `
+        <figure class="work-tile" ${portfolioTileAttrs(item)}>
+          <img
+            src="${escapeHtml(resolvePortfolioSrc(item.file))}"
+            width="600"
+            height="750"
+            loading="lazy"
+            alt="${portfolioAlt(item)}"
+          />
+          <figcaption class="work-tile__caption">
+            <span class="work-tile__cat">${escapeHtml(item.cat || "")}</span>
+            <span class="work-tile__title">${escapeHtml(item.title || "")}</span>
+          </figcaption>
+        </figure>
+      `,
+    )
+    .join("");
 }
 
 function initPortfolioGallery() {
@@ -495,25 +556,15 @@ function initPortfolioGallery() {
       .map((item) => {
         const src = escapeHtml(resolvePortfolioSrc(item.file));
         const title = escapeHtml(item.title || "Réalisation Tadano Craft");
-        const seoAlt = escapeHtml(
-          item.alt ||
-            `${item.title || "Création sur mesure"} — Réalisation ${item.cat || "Design & 3D"} par Tadano Craft à Charleroi`,
-        );
 
         return `
-          <figure
-            class="masonry-item"
-            role="button"
-            tabindex="0"
-            data-lightbox-src="${src}"
-            data-lightbox-caption="${title}"
-          >
+          <figure class="masonry-item" ${portfolioTileAttrs(item)}>
             <img
               src="${src}"
               width="800"
               height="800"
               loading="lazy"
-              alt="${seoAlt}"
+              alt="${portfolioAlt(item)}"
             />
             <figcaption class="masonry-item__caption">
               ${title}
@@ -634,34 +685,53 @@ function initStudio3DCarousel() {
     { passive: true },
   );
 
-  dotsContainer.innerHTML = MODELS_3D.map(
-    (model, idx) =>
-      `<button type="button" class="viewer-dot ${idx === 0 ? "is-active" : ""}" data-index="${idx}" aria-label="Afficher ${escapeHtml(model.title)}"></button>`,
-  ).join("");
+  if (dotsContainer) {
+    dotsContainer.innerHTML = MODELS_3D.map(
+      (model, idx) =>
+        `<button type="button" class="viewer-dot" data-index="${idx}" aria-label="Afficher ${escapeHtml(model.title)}"></button>`,
+    ).join("");
+  }
 
-  const dots = dotsContainer.querySelectorAll(".viewer-dot");
+  const dots = dotsContainer?.querySelectorAll(".viewer-dot") || [];
 
-  function showModel(index) {
+  function showModel(index, animate = true) {
     currentIndex = (index + MODELS_3D.length) % MODELS_3D.length;
     const item = MODELS_3D[currentIndex];
 
-    viewer.classList.add("is-switching");
-    titleEl.textContent = item.title;
-    counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
-
+    if (titleEl) titleEl.textContent = item.title;
+    if (counterEl) {
+      counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
+    }
     dots.forEach((dot, idx) => {
       dot.classList.toggle("is-active", idx === currentIndex);
     });
 
-    setTimeout(() => {
+    const loadModel = () => {
       viewer.setAttribute("src", item.src);
       viewer.setAttribute("alt", item.alt);
+    };
+
+    if (!animate) {
+      loadModel();
+      return;
+    }
+
+    viewer.classList.add("is-switching");
+    setTimeout(() => {
+      loadModel();
       setTimeout(() => viewer.classList.remove("is-switching"), 600);
     }, 150);
   }
 
+  showModel(0, false);
+
   viewer.addEventListener("load", () => {
     viewer.classList.remove("is-switching");
+  });
+
+  document.getElementById("viewerSimilarBtn")?.addEventListener("click", () => {
+    const item = MODELS_3D[currentIndex];
+    requestSimilarProject(item.contact || "impression3d", item.title);
   });
 
   prevBtn?.addEventListener("click", () => showModel(currentIndex - 1));
@@ -675,14 +745,385 @@ function initStudio3DCarousel() {
 }
 
 /* ==========================================================================
+   6B. FORMULAIRE DE CONTACT EN 4 ÉTAPES
+   ========================================================================== */
+// Choix proposés à l'étape 2, selon le type de projet choisi à l'étape 1
+const CONTACT_PRECISIONS = {
+  design: [
+    "Logo",
+    "Identité visuelle complète",
+    "Flyers, cartes, affiches",
+    "Lettrage véhicule / vitrine",
+  ],
+  impression3d: [
+    "Pièce de remplacement",
+    "Objet personnalisé",
+    "Prototype / petite série",
+    "Je ne sais pas encore",
+  ],
+  plv: [
+    "Chevalet NFC / QR avis Google",
+    "Présentoir comptoir",
+    "Porte-cartes de visite",
+    "Autre support",
+  ],
+  autre: ["Stickers", "Goodies / tours de cou", "Vectorisation", "Autre"],
+};
+
+function initContactStepper() {
+  const form = document.getElementById("contactForm");
+  if (!form) return;
+
+  const steps = [...form.querySelectorAll(".form-step")];
+  const segments = document.querySelectorAll(".form-progress__segment");
+  const stepCurrentEl = document.getElementById("stepCurrent");
+  const formNav = form.querySelector(".form-nav");
+  const backBtn = document.getElementById("stepBackBtn");
+  const nextBtn = document.getElementById("stepNextBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const successMsg = document.getElementById("successMsg");
+  const precisionChips = document.getElementById("precisionChips");
+  const recapEl = document.getElementById("formRecap");
+  const inputProjet = document.getElementById("inputProjet");
+  const inputEmail = document.getElementById("inputEmail");
+  const inputPhone = document.getElementById("inputPhone");
+  const lastStep = steps.length;
+  let current = 1;
+  let lastPointerDown = 0;
+
+  const checkedInput = (name) =>
+    form.querySelector(`input[name="${name}"]:checked`);
+  const checkedValue = (name) => checkedInput(name)?.value || "";
+
+  function goToStep(n, focus = true) {
+    current = Math.min(Math.max(n, 1), lastStep);
+
+    steps.forEach((step, idx) => {
+      step.hidden = idx + 1 !== current;
+    });
+    segments.forEach((seg, idx) => {
+      seg.classList.toggle("is-done", idx + 1 < current);
+      seg.classList.toggle("is-current", idx + 1 === current);
+    });
+    if (stepCurrentEl) stepCurrentEl.textContent = String(current);
+
+    // Étape 1 : on avance en touchant une carte (« Continuer » si déjà choisie)
+    backBtn.hidden = current === 1;
+    nextBtn.hidden =
+      current === lastStep || (current === 1 && !checkedValue("etape_type"));
+    submitBtn.hidden = current !== lastStep;
+
+    if (current === lastStep) updateRecap();
+    form.closest(".modal-dialog")?.scrollTo({ top: 0 });
+    if (focus) {
+      steps[current - 1]
+        .querySelector(".form-step__question")
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  function renderPrecisions() {
+    const key = checkedInput("etape_type")?.dataset.precisions;
+    precisionChips.innerHTML = (CONTACT_PRECISIONS[key] || [])
+      .map(
+        (opt) => `
+          <label class="chip">
+            <input type="radio" name="etape_precision" value="${escapeHtml(opt)}" class="sr-only" />
+            <span>${escapeHtml(opt)}</span>
+          </label>`,
+      )
+      .join("");
+  }
+
+  function updateRecap() {
+    const typeTitle = checkedInput("etape_type")
+      ?.closest(".choice-card")
+      ?.querySelector(".choice-card__title")?.textContent;
+    const parts = [
+      typeTitle,
+      checkedValue("etape_precision"),
+      checkedValue("etape_delai"),
+    ].filter(Boolean);
+    recapEl.textContent = parts.length
+      ? `Votre demande : ${parts.join(" · ")}`
+      : "";
+  }
+
+  function validateStep(n) {
+    if (n === 1) return Boolean(checkedValue("etape_type"));
+    if (n === 3) return TadanoValidator.validateText(inputProjet, 5);
+    return true;
+  }
+
+  function nextStep() {
+    if (validateStep(current)) goToStep(current + 1);
+  }
+
+  function resetStepper() {
+    form.reset();
+    renderPrecisions();
+    [inputProjet, inputEmail, inputPhone].forEach((el) =>
+      setFieldError(el, ""),
+    );
+    successMsg.hidden = true;
+    formNav.hidden = false;
+    goToStep(1, false);
+  }
+
+  // Étape 1 : un toucher/clic sur une carte passe directement à l'étape 2.
+  // Au clavier (flèches), on choisit puis on valide avec « Continuer ».
+  form.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".choice-card")) lastPointerDown = Date.now();
+  });
+
+  form.addEventListener("change", (e) => {
+    if (e.target.name !== "etape_type") return;
+    renderPrecisions();
+    if (current === 1) nextBtn.hidden = false;
+  });
+
+  form.addEventListener("click", (e) => {
+    if (
+      e.target.name === "etape_type" &&
+      current === 1 &&
+      Date.now() - lastPointerDown < 1000
+    ) {
+      setTimeout(() => goToStep(2), 200);
+    }
+  });
+
+  backBtn.addEventListener("click", () => goToStep(current - 1));
+  nextBtn.addEventListener("click", nextStep);
+
+  inputProjet?.addEventListener("blur", () => {
+    if (inputProjet.value.trim()) TadanoValidator.validateText(inputProjet, 5);
+  });
+  inputEmail?.addEventListener("blur", () =>
+    TadanoValidator.validateEmail(inputEmail),
+  );
+  inputPhone?.addEventListener("blur", () =>
+    TadanoValidator.validatePhone(inputPhone, false),
+  );
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Touche Entrée avant la dernière étape = « Continuer »
+    if (current !== lastStep) {
+      nextStep();
+      return;
+    }
+
+    if (!TadanoValidator.validateText(inputProjet, 5)) {
+      goToStep(3);
+      return;
+    }
+    const validEmail = TadanoValidator.validateEmail(inputEmail);
+    const validPhone = TadanoValidator.validatePhone(inputPhone, false);
+    if (!validEmail || !validPhone) return;
+
+    // Mêmes champs qu'avant pour le script Apps Script :
+    // type_projet, projet, nom, email, phone, societe, tva
+    const data = new FormData(form);
+    const precision = checkedValue("etape_precision");
+    const delai = checkedValue("etape_delai");
+    data.set(
+      "type_projet",
+      [checkedValue("etape_type"), precision].filter(Boolean).join(" — "),
+    );
+    if (delai) {
+      data.set("projet", `${data.get("projet")}\n\nDélai souhaité : ${delai}`);
+    }
+    ["etape_type", "etape_precision", "etape_delai"].forEach((key) =>
+      data.delete(key),
+    );
+
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = "Envoi en cours...";
+    submitBtn.disabled = true;
+
+    fetch(STUDIO_CONFIG.urlGoogleScript, {
+      method: "POST",
+      body: new URLSearchParams(data),
+      mode: "no-cors",
+    })
+      .then(() => {
+        steps.forEach((step) => {
+          step.hidden = true;
+        });
+        formNav.hidden = true;
+        successMsg.hidden = false;
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+
+        setTimeout(() => {
+          closeModal("modalContact");
+          setTimeout(resetStepper, 400);
+        }, 3000);
+      })
+      .catch((error) => {
+        console.error("Erreur d'envoi :", error);
+        submitBtn.textContent = "Erreur. Réessayez.";
+        submitBtn.disabled = false;
+        setTimeout(() => {
+          submitBtn.textContent = originalText;
+        }, 3000);
+      });
+  });
+
+  goToStep(1, false);
+
+  return {
+    // Pré-sélectionne le type, propose les précisions (étape 2)
+    // et commence la description avec le projet de référence
+    prefill(type, subject) {
+      resetStepper();
+      const radio = form.querySelector(
+        `input[name="etape_type"][data-precisions="${type}"]`,
+      );
+      if (radio) {
+        radio.checked = true;
+        renderPrecisions();
+      }
+      if (subject) {
+        inputProjet.value = `Bonjour, je souhaiterais un projet similaire à « ${subject} ».\n`;
+      }
+      goToStep(radio ? 2 : 1, false);
+    },
+  };
+}
+
+let contactStepper = null;
+
+// « Demander un projet similaire » : formulaire pré-rempli, ouvert par-dessus
+// le calque actuel (lightbox remplacée, modale Réalisations conservée)
+function requestSimilarProject(type, subject) {
+  contactStepper?.prefill(type, subject);
+  if (overlayStack[overlayStack.length - 1] === "lightbox") {
+    swapTopOverlay("modalContact");
+  } else {
+    openModal("modalContact");
+  }
+}
+
+/* ==========================================================================
+   6C. FOND ANIMÉ : GRILLE DE POINTS EN VAGUE (CANVAS, BOUCLE INFINIE)
+   ========================================================================== */
+const DOT_WAVE = {
+  gap: 22, // espacement des points (px)
+  size: 1.6, // taille d'un point (px)
+  fps: 30, // images par seconde (léger pour la batterie)
+  baseAlpha: 0.07, // opacité des points au repos
+  crestAlpha: 0.38, // opacité supplémentaire sur la crête de la vague
+  lift: 1.6, // ondulation verticale des points (px)
+  colorCool: "150, 162, 210", // bleu acier
+  colorWarm: "176, 140, 220", // violet (crête de la vague)
+};
+
+function initDotWaveBackground() {
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  if (reduceMotion || !document.body.classList.contains("page-wrapper")) return;
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  canvas.className = "bg-dots";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
+  document.documentElement.classList.add("has-live-bg");
+
+  const { gap, size, baseAlpha, crestAlpha, lift } = DOT_WAVE;
+  const frameDelay = 1000 / DOT_WAVE.fps;
+  const cool = `rgb(${DOT_WAVE.colorCool})`;
+  const warm = `rgb(${DOT_WAVE.colorWarm})`;
+  let width = 0;
+  let height = 0;
+  let rafId = null;
+  let lastFrame = 0;
+  let resizeTimer = null;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw(time) {
+    const t = time / 1000;
+    ctx.clearRect(0, 0, width, height);
+
+    for (let y = gap / 2; y < height + gap; y += gap) {
+      for (let x = gap / 2; x < width + gap; x += gap) {
+        // Deux vagues croisées = mouvement organique, sans début ni fin
+        const main = Math.sin(x * 0.009 + y * 0.006 - t * 0.85);
+        const cross = Math.sin(x * 0.004 - y * 0.008 + t * 0.55);
+        const level = (main + cross * 0.6 + 1.6) / 3.2; // 0 → 1
+        const crest = level * level * level;
+
+        ctx.globalAlpha = baseAlpha + crest * crestAlpha;
+        ctx.fillStyle = crest > 0.45 ? warm : cool;
+        ctx.fillRect(x, y + main * lift, size, size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(time) {
+    rafId = requestAnimationFrame(loop);
+    if (time - lastFrame < frameDelay) return;
+    lastFrame = time;
+    draw(time);
+  }
+
+  function start() {
+    if (rafId === null) rafId = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  resize();
+  draw(performance.now());
+  start();
+
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      draw(performance.now());
+    }, 150);
+  });
+
+  // Pause quand l'onglet n'est pas visible (économie de batterie)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+    else start();
+  });
+}
+
+/* ==========================================================================
    7. INITIALISATION GLOBALE AU CHARGEMENT DE LA PAGE
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  initDotWaveBackground();
   initPortfolioGallery();
+  initWorkPreview();
   initStudio3DCarousel();
+  contactStepper = initContactStepper();
 
+  // Ancres directes : tadanocraft.com/#sur-mesure, /#services, /#realisations
   if (window.location.hash === "#sur-mesure") {
     openModal("modalContact");
+  } else if (window.location.hash === "#services") {
+    openModal("modalServices");
   }
 
   // A. Flux Instagram Behold.so
@@ -736,11 +1177,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const similarTrigger = e.target.closest("[data-similar-open]");
+    if (similarTrigger) {
+      requestSimilarProject(
+        similarTrigger.dataset.similarType,
+        similarTrigger.dataset.similarSubject,
+      );
+      return;
+    }
+
     const lightboxTrigger = e.target.closest("[data-lightbox-src]");
     if (lightboxTrigger) {
+      const { lightboxSrc, lightboxCaption, similarType, similarSubject } =
+        lightboxTrigger.dataset;
       openLightbox(
-        lightboxTrigger.dataset.lightboxSrc,
-        lightboxTrigger.dataset.lightboxCaption || "",
+        lightboxSrc,
+        lightboxCaption || "",
+        similarType ? { type: similarType, subject: similarSubject } : null,
       );
       return;
     }
@@ -773,81 +1226,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (e.key === "Escape") {
-      const topOverlay = overlayStack[overlayStack.length - 1];
-      if (!topOverlay) return;
-
-      if (topOverlay === "lightbox") {
-        closeLightbox();
-      } else {
-        closeModal(topOverlay);
-      }
-    }
+    if (e.key === "Escape") closeTopOverlay();
   });
-
-  // D. Envoi du formulaire de contact sur mesure
-  const contactForm = document.getElementById("contactForm");
-  if (contactForm) {
-    const inputProjet = document.getElementById("inputProjet");
-    const inputEmail = document.getElementById("inputEmail");
-    const inputPhone = document.getElementById("inputPhone");
-
-    if (inputProjet)
-      inputProjet.addEventListener("blur", () =>
-        TadanoValidator.validateText(inputProjet, 5),
-      );
-    if (inputEmail)
-      inputEmail.addEventListener("blur", () =>
-        TadanoValidator.validateEmail(inputEmail),
-      );
-    if (inputPhone)
-      inputPhone.addEventListener("blur", () =>
-        TadanoValidator.validatePhone(inputPhone, false),
-      );
-
-    contactForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-
-      const validProjet = TadanoValidator.validateText(inputProjet, 5);
-      const validEmail = TadanoValidator.validateEmail(inputEmail);
-      const validPhone = TadanoValidator.validatePhone(inputPhone, false);
-
-      if (!validProjet || !validEmail || !validPhone) return;
-
-      const submitBtn = document.getElementById("submitBtn");
-      const successMsg = document.getElementById("successMsg");
-      const originalText = submitBtn.textContent;
-
-      submitBtn.textContent = "Envoi en cours...";
-      submitBtn.disabled = true;
-
-      fetch(STUDIO_CONFIG.urlGoogleScript, {
-        method: "POST",
-        body: new URLSearchParams(new FormData(this)),
-        mode: "no-cors",
-      })
-        .then(() => {
-          if (successMsg) successMsg.hidden = false;
-          contactForm.reset();
-          submitBtn.textContent = originalText;
-          submitBtn.disabled = false;
-
-          setTimeout(() => {
-            if (successMsg) successMsg.hidden = true;
-            closeModal("modalContact");
-          }, 3000);
-        })
-        .catch((error) => {
-          console.error("Erreur d'envoi :", error);
-          submitBtn.textContent = "Erreur. Réessayez.";
-          submitBtn.disabled = false;
-
-          setTimeout(() => {
-            submitBtn.textContent = originalText;
-          }, 3000);
-        });
-    });
-  }
 
   // E. Bouton magnétique à la demande (PC uniquement)
   const magneticBtn = document.getElementById("magneticBtn");
@@ -863,52 +1243,42 @@ document.addEventListener("DOMContentLoaded", () => {
     let targetY = 0;
     let rafId = null;
 
+    function applyMagnet(x, y) {
+      magneticBtn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      if (magneticText) {
+        magneticText.style.transform = `translate3d(${(x * 0.25).toFixed(2)}px, ${(y * 0.25).toFixed(2)}px, 0)`;
+      }
+    }
+
     function animateMagneticBtn() {
       const ease = targetX === 0 && targetY === 0 ? 0.08 : 0.12;
       currentX += (targetX - currentX) * ease;
       currentY += (targetY - currentY) * ease;
 
-      if (
-        Math.abs(targetX - currentX) > 0.05 ||
-        Math.abs(targetY - currentY) > 0.05
-      ) {
-        magneticBtn.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
-        if (magneticText) {
-          magneticText.style.transform = `translate3d(${(currentX * 0.25).toFixed(2)}px, ${(currentY * 0.25).toFixed(2)}px, 0)`;
-        }
-        rafId = requestAnimationFrame(animateMagneticBtn);
-      } else {
+      const settled =
+        Math.abs(targetX - currentX) <= 0.05 &&
+        Math.abs(targetY - currentY) <= 0.05;
+      if (settled) {
         currentX = targetX;
         currentY = targetY;
-        magneticBtn.style.transform =
-          targetX === 0 && targetY === 0
-            ? "translate3d(0, 0, 0)"
-            : `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
-        if (magneticText) {
-          magneticText.style.transform =
-            targetX === 0 && targetY === 0
-              ? "translate3d(0, 0, 0)"
-              : `translate3d(${(currentX * 0.25).toFixed(2)}px, ${(currentY * 0.25).toFixed(2)}px, 0)`;
-        }
-        rafId = null;
       }
+
+      applyMagnet(currentX, currentY);
+      rafId = settled ? null : requestAnimationFrame(animateMagneticBtn);
     }
 
-    function startMagneticLoop() {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(animateMagneticBtn);
-      }
+    function setMagnetTarget(x, y) {
+      if (x === targetX && y === targetY) return;
+      targetX = x;
+      targetY = y;
+      if (rafId === null) rafId = requestAnimationFrame(animateMagneticBtn);
     }
 
     window.addEventListener(
       "mousemove",
       (e) => {
         if (window.innerWidth < 1024) {
-          if (targetX !== 0 || targetY !== 0) {
-            targetX = 0;
-            targetY = 0;
-            startMagneticLoop();
-          }
+          setMagnetTarget(0, 0);
           return;
         }
 
@@ -920,28 +1290,44 @@ document.addEventListener("DOMContentLoaded", () => {
           e.clientY >= rect.top - margin &&
           e.clientY <= rect.bottom + margin;
 
-        if (isNear) {
-          const btnCenterX = rect.left + rect.width / 2;
-          const btnCenterY = rect.top + rect.height / 2;
-          targetX = Math.max(-8, Math.min(8, (e.clientX - btnCenterX) * 0.14));
-          targetY = Math.max(-5, Math.min(5, (e.clientY - btnCenterY) * 0.14));
-          startMagneticLoop();
-        } else if (targetX !== 0 || targetY !== 0) {
-          targetX = 0;
-          targetY = 0;
-          startMagneticLoop();
+        if (!isNear) {
+          setMagnetTarget(0, 0);
+          return;
         }
+
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.14;
+        setMagnetTarget(
+          Math.max(-8, Math.min(8, dx)),
+          Math.max(-5, Math.min(5, dy)),
+        );
       },
       { passive: true },
     );
 
-    document.addEventListener("mouseleave", () => {
-      if (targetX !== 0 || targetY !== 0) {
-        targetX = 0;
-        targetY = 0;
-        startMagneticLoop();
-      }
+    document.addEventListener("mouseleave", () => setMagnetTarget(0, 0));
+  }
+
+  // E2. Bouton flottant visible seulement quand il est utile
+  const fabWrapper = document.querySelector(".fab-wrapper");
+  const fabHideZones = [
+    document.querySelector(".header-actions"),
+    document.querySelector(".contact-section"),
+    document.querySelector(".site-footer"),
+  ].filter(Boolean);
+
+  if (fabWrapper && "IntersectionObserver" in window) {
+    const visibleZones = new Set();
+    const fabObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleZones.add(entry.target);
+        else visibleZones.delete(entry.target);
+      });
+      fabWrapper.classList.toggle("is-hidden", visibleZones.size > 0);
     });
+    fabHideZones.forEach((zone) => fabObserver.observe(zone));
+  } else {
+    fabWrapper?.classList.remove("is-hidden");
   }
 
   // F. Rotation aléatoire de la vidéo d'en-tête
