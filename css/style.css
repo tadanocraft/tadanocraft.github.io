@@ -2179,6 +2179,16 @@ textarea.form-control {
   font-weight: 500;
 }
 
+/* Champ piège anti-robots : hors écran (pas display:none, que certains
+   robots savent ignorer) */
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* --- Formulaire de contact en étapes --- */
 .form-progress {
   margin: 0 0 1.5rem;

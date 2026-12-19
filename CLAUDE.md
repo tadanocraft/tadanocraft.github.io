@@ -36,7 +36,7 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 ```
 /index.html                  Page Studio (accueil)
 /404.html                    Erreur personnalisée
-/CNAME, /robots.txt, /sitemap.xml
+/CNAME, /robots.txt, /sitemap.xml, /llms.txt (résumé pour les IA)
 /css/style.css               Styles globaux, Bento, modales, 3D, FAQ
 /css/boutique.css            Pastilles couleurs, galerie, modale commande
 /js/main.js                  STUDIO_CONFIG, header, modales, lightbox, carrousel 3D,
@@ -54,8 +54,9 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 
 - **Apps Script** (formulaires Devis + Commandes) : `STUDIO_CONFIG.urlGoogleScript` dans `js/main.js`. Envoi POST en `URLSearchParams`, `mode: "no-cors"`.
   - Contact : `type_projet, projet, nom, email, phone, societe, tva` (formulaire en 4 étapes : `type_projet` = « Type — Précision », délai ajouté à la fin de `projet` ; les radios `etape_*` ne sont pas envoyés)
-  - Commande : `produit, prix, stripe_url, option, quantite, livraison, paiement, client, email, telephone, adresse, coordonnees, societe, tva, cgv, reference` (référence au format `TC-XXXX`)
+  - Commande : `produit, prix, stripe_url, option, quantite, livraison, paiement, client, email, telephone, adresse, coordonnees, societe, tva, cgv, reference` (référence au format `TC-AAMMJJ-XXXX`, générée par `createOrderReference`)
   - Ne pas renommer ces champs sans adapter le script Apps Script.
+  - Champ piège anti-robots `site_web` (`.form-trap`, `TadanoSpamGuard`) dans les deux formulaires : s'il est rempli, rien n'est envoyé ; il n'est jamais transmis au script.
 - **Catalogue boutique** : CSV public Google Sheets, `CONFIG_BOUTIQUE.urlCatalogueCSV` dans `js/boutique.js`.
   - Colonnes (minuscules + underscores) : `nom, categorie, prix, description, statut, delai, options, image, modele_3d, quantite_max, lien_paiement` (le Sheet utilise `Modeles_3D`, accepté via `HEADER_ALIASES`)
   - `image` et `options` : valeurs multiples séparées par des virgules ; `options` correspond à `COULEURS_FILAMENTS`.
@@ -73,20 +74,20 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 
 ## Déjà fait
 
-Structure complète, SEO local (JSON-LD `DesignAgency`, `sameAs`), favicons sur toutes les pages, en-tête épuré (h1 `sr-only` + 4 bulles), Bento 2x2 épuré, carte Google Maps mise à jour, portfolio auto + filtres, carrousel 3D (flèches, points, compteur, dézoom 130 %), validation formulaires, verrouillage scroll + bouton Retour mobile. Doublon `.header-pill` supprimé dans `@media (min-width: 64em)`.
+Structure complète, SEO local (JSON-LD `ProfessionalService` `#business` avec services, zone et `sameAs` ; `DesignAgency` n'existe pas dans schema.org), favicons sur toutes les pages, Bento 2x2 épuré, carte Google Maps mise à jour, portfolio auto + filtres, carrousel 3D (flèches, points, compteur, dézoom 130 %), validation formulaires, verrouillage scroll + bouton Retour mobile. Doublon `.header-pill` supprimé dans `@media (min-width: 64em)`.
 Nettoyage (déc. 2026) : code JS factorisé (overlays, bouton magnétique), CSS mort et polices statiques supprimés, `bureau.webp` supprimé, images redimensionnées (≤ 1600 px, `fond_topo` 148 Ko), `backdrop-filter` retiré de la navbar et de `.modal-backdrop`, carrousel 3D initialisé uniquement depuis `MODELS_3D`.
 Formulaire de contact en 4 étapes (type → précision + délai → description → coordonnées), `initContactStepper` / `CONTACT_PRECISIONS` dans `js/main.js`.
 Accueil retravaillé (déc. 2026) : accroche `h1` visible + boutons « Demander un devis » / « Voir les réalisations » + pilules d'engagements, section « Réalisations récentes » (`featured: true`), bouton « Demander un projet similaire » (lightbox + viewer 3D, pré-remplissage via `requestSimilarProject`), ancres `#services` / `#realisations` / `#sur-mesure`, bouton flottant en bas à droite masqué près de l'en-tête et du contact, textes resserrés et majuscules à la française. CTA unique : « Demander un devis ».
+Visibilité IA (déc. 2026) : `llms.txt`, sitemap à jour, ancres `#devis-design` / `#devis-impression3d` / `#devis-plv` (formulaire pré-rempli). Toujours écrire « Tadano Craft » en entier (homonyme : Tadano Ltd, grues).
 
 ## À faire
 
 1. **Boutique** : pas encore ouverte, catalogue Google Sheets volontairement vide (ne pas le signaler comme un bug). À l'ouverture : remplir le catalogue, relire `js/boutique.js` / `css/boutique.css`.
 2. **Montée en gamme (optionnel)**
    - Bloc « Qui je suis » (photo / mascotte + parcours) et avis clients (à fournir par Valentino).
-   - Micro-FAQ `<details>` + JSON-LD `FAQPage`.
    - Lueur radiale bordeaux derrière `<model-viewer>`.
    - Portfolio en mini-études de cas.
-   - Boutique : pilules de réassurance, bouton vers `media/images/Boutique/nuancier.webp` dans la modale, affichage auto IBAN + référence `TC-XXXX` dès que le vrai IBAN est mis.
+   - Boutique : pilules de réassurance, bouton vers `media/images/Boutique/nuancier.webp` dans la modale, affichage auto IBAN + référence `TC-AAMMJJ-XXXX` dès que le vrai IBAN est mis.
 3. **Pistes futures**
    - AR sur `<model-viewer>` (`ar ar-modes="webxr scene-viewer quick-look"`) + posters `.webp`.
    - Upload photo dans le formulaire de devis (stockage Google Drive via Apps Script).
@@ -95,6 +96,8 @@ Accueil retravaillé (déc. 2026) : accroche `h1` visible + boutons « Demander 
    - Compléter `mentions-legales.html` (nom, adresse, BCE, téléphone) et l'IBAN.
 
 ## Façon de travailler
+
+- Site volontairement centré sur une seule page d'accueil (esprit Linktree amélioré) : pas de nouvelles pages sans demande explicite.
 
 - Répondre en français.
 - Faire des modifications ciblées ; montrer ce qui change et pourquoi.

@@ -237,6 +237,34 @@ const TadanoValidator = {
 
 window.TadanoValidator = TadanoValidator;
 
+// Champ piège anti-robots (« honeypot ») : invisible pour les humains, les
+// robots le remplissent. Il n'est jamais envoyé au script Apps Script.
+const HONEYPOT_FIELD = "site_web";
+
+const TadanoSpamGuard = {
+  isBot(form) {
+    return Boolean(form.elements[HONEYPOT_FIELD]?.value.trim());
+  },
+  clean(formData) {
+    formData.delete(HONEYPOT_FIELD);
+    return formData;
+  },
+};
+
+window.TadanoSpamGuard = TadanoSpamGuard;
+
+// Référence de commande unique : TC-AAMMJJ-1234 (date + 4 chiffres)
+function createOrderReference() {
+  const now = new Date();
+  const datePart = [now.getFullYear() % 100, now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join("");
+  const randomPart = String(Math.floor(1000 + Math.random() * 9000));
+  return `TC-${datePart}-${randomPart}`;
+}
+
+window.createOrderReference = createOrderReference;
+
 /* ==========================================================================
    3. COMPOSANT HEADER UNIQUE (<tadano-header>)
    ========================================================================== */
@@ -247,8 +275,8 @@ class TadanoHeader extends HTMLElement {
     const pagesBase = inPages ? "" : "pages/";
 
     const isBoutique = window.location.pathname.includes("boutique.html");
-    const isLegal = window.location.pathname.includes("mentions-legales.html");
-    const isHome = !isBoutique && !isLegal;
+    // Le formulaire de contact n'existe que sur l'accueil
+    const isHome = !inPages;
 
     const ctaHtml = isHome
       ? `<button type="button" class="site-navbar__cta" data-modal-open="modalContact">Contact</button>`
@@ -924,7 +952,8 @@ function initContactStepper() {
 
     // Mêmes champs qu'avant pour le script Apps Script :
     // type_projet, projet, nom, email, phone, societe, tva
-    const data = new FormData(form);
+    const data = TadanoSpamGuard.clean(new FormData(form));
+    const isBot = TadanoSpamGuard.isBot(form);
     const precision = checkedValue("etape_precision");
     const delai = checkedValue("etape_delai");
     data.set(
@@ -942,11 +971,16 @@ function initContactStepper() {
     submitBtn.textContent = "Envoi en cours...";
     submitBtn.disabled = true;
 
-    fetch(STUDIO_CONFIG.urlGoogleScript, {
-      method: "POST",
-      body: new URLSearchParams(data),
-      mode: "no-cors",
-    })
+    // Robot détecté : on simule le succès sans rien envoyer au script
+    const request = isBot
+      ? Promise.resolve()
+      : fetch(STUDIO_CONFIG.urlGoogleScript, {
+          method: "POST",
+          body: new URLSearchParams(data),
+          mode: "no-cors",
+        });
+
+    request
       .then(() => {
         steps.forEach((step) => {
           step.hidden = true;
@@ -1119,10 +1153,16 @@ document.addEventListener("DOMContentLoaded", () => {
   initStudio3DCarousel();
   contactStepper = initContactStepper();
 
-  // Ancres directes : tadanocraft.com/#sur-mesure, /#services, /#realisations
-  if (window.location.hash === "#sur-mesure") {
+  // Ancres directes : tadanocraft.com/#sur-mesure, /#services, /#realisations,
+  // /#devis-design, /#devis-impression3d, /#devis-plv (formulaire pré-rempli)
+  const hash = window.location.hash;
+  const devisMatch = hash.match(/^#devis-(design|impression3d|plv|autre)$/);
+  if (devisMatch && contactStepper) {
+    contactStepper.prefill(devisMatch[1]);
     openModal("modalContact");
-  } else if (window.location.hash === "#services") {
+  } else if (hash === "#sur-mesure") {
+    openModal("modalContact");
+  } else if (hash === "#services") {
     openModal("modalServices");
   }
 

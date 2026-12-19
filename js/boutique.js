@@ -721,10 +721,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const onlinePayLink = document.getElementById("orderOnlinePayLink");
       const originalText = submitBtn.textContent;
 
+      const isBot = window.TadanoSpamGuard?.isBot(this) || false;
       const formData = new FormData(this);
+      window.TadanoSpamGuard?.clean(formData);
       const paymentMode = formData.get("paiement") || "";
       const stripeUrl = formData.get("stripe_url") || "";
-      const orderRef = "TC-" + Math.floor(1000 + Math.random() * 9000);
+      const orderRef = window.createOrderReference
+        ? window.createOrderReference()
+        : "TC-" + Date.now().toString().slice(-8);
 
       const phoneVal = (phoneInput?.value || "").trim();
       const addrVal = (addressInput?.value || "").trim();
@@ -738,11 +742,16 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.textContent = "Validation en cours...";
       submitBtn.disabled = true;
 
-      fetch(scriptUrl, {
-        method: "POST",
-        body: new URLSearchParams(formData),
-        mode: "no-cors",
-      })
+      // Robot détecté : on simule le succès sans rien envoyer au script
+      const request = isBot
+        ? Promise.resolve()
+        : fetch(scriptUrl, {
+            method: "POST",
+            body: new URLSearchParams(formData),
+            mode: "no-cors",
+          });
+
+      request
         .then(() => {
           submitBtn.textContent = originalText;
           submitBtn.disabled = false;

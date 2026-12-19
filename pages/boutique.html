@@ -492,6 +492,18 @@
                   </label>
                 </div>
 
+                <!-- Champ piège anti-robots : invisible, jamais envoyé au script -->
+                <div class="form-trap" aria-hidden="true">
+                  <label for="orderWebsite">Site web</label>
+                  <input
+                    id="orderWebsite"
+                    type="text"
+                    name="site_web"
+                    tabindex="-1"
+                    autocomplete="off"
+                  />
+                </div>
+
                 <button id="orderSubmitBtn" type="submit" class="btn-primary">
                   Valider ma commande
                 </button>

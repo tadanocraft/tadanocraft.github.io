@@ -41,29 +41,105 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "DesignAgency",
+        "@type": "ProfessionalService",
+        "@id": "https://tadanocraft.com/#business",
         "name": "Tadano Craft",
         "url": "https://tadanocraft.com/",
         "logo": "https://tadanocraft.com/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp",
-        "description": "Studio de design graphique 2D, création 3D et impression sur mesure à Charleroi et alentours.",
-        "areaServed": ["Charleroi", "Walcourt", "Hainaut", "Belgique"],
+        "image": "https://tadanocraft.com/media/images/identite/tranche1.webp",
+        "description": "Studio indépendant de design graphique et d'impression 3D sur mesure basé à Charleroi : logos, identités visuelles, lettrages, pièces imprimées en 3D, présentoirs et chevalets NFC pour avis Google.",
+        "disambiguatingDescription": "Studio de design graphique et d'impression 3D à Charleroi (Belgique).",
+        "slogan": "Design graphique & impression 3D sur mesure, à Charleroi",
+        "email": "contact@tadanocraft.com",
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Charleroi",
+          "addressRegion": "Hainaut",
           "addressCountry": "BE"
         },
-        "email": "contact@tadanocraft.com",
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Charleroi"
+          },
+          {
+            "@type": "City",
+            "name": "Walcourt"
+          },
+          {
+            "@type": "City",
+            "name": "Gerpinnes"
+          },
+          {
+            "@type": "Place",
+            "name": "Loverval"
+          },
+          {
+            "@type": "AdministrativeArea",
+            "name": "Hainaut"
+          },
+          {
+            "@type": "Country",
+            "name": "Belgique"
+          }
+        ],
+        "currenciesAccepted": "EUR",
+        "paymentAccepted": "Espèces, carte, PayPal, Lydia, virement",
         "sameAs": [
           "https://www.instagram.com/tadanocraft/",
           "https://www.facebook.com/profile.php?id=61594055529093",
           "https://fr.pinterest.com/tadanocraft/"
         ],
         "knowsAbout": [
-          "Design 2D",
-          "Création 3D",
-          "Impression sur mesure",
-          "Identité Visuelle et Supports PLV NFC"
-        ]
+          "Design graphique",
+          "Création de logo",
+          "Identité visuelle",
+          "Lettrage de véhicule",
+          "Modélisation 3D",
+          "Impression 3D",
+          "Pièces de remplacement",
+          "PLV",
+          "Chevalet NFC avis Google",
+          "Vectorisation"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Services de Tadano Craft",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Design graphique",
+                "description": "Logo, identité visuelle, charte graphique, flyers, cartes de visite, lettrage de véhicule ou de vitrine."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Impression 3D sur mesure",
+                "description": "Modélisation et impression 3D de pièces de remplacement, objets personnalisés et prototypes."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Chevalets NFC et supports PLV",
+                "description": "Chevalets NFC / QR pour avis Google, présentoirs de comptoir, porte-cartes de visite."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Stickers, goodies et vectorisation",
+                "description": "Autocollants découpés à la forme, tours de cou, objets personnalisés, vectorisation de logos."
+              }
+            }
+          ]
+        }
       }
     </script>
 
@@ -1159,6 +1235,18 @@
                 </div>
               </details>
             </fieldset>
+
+            <!-- Champ piège anti-robots : invisible, jamais envoyé au script -->
+            <div class="form-trap" aria-hidden="true">
+              <label for="contactWebsite">Site web</label>
+              <input
+                id="contactWebsite"
+                type="text"
+                name="site_web"
+                tabindex="-1"
+                autocomplete="off"
+              />
+            </div>
 
             <!-- Navigation entre les étapes -->
             <div class="form-nav">
