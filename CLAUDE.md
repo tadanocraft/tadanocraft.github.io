@@ -25,10 +25,12 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 - Ambiance sombre, minimaliste, « atelier de précision », Bento UI.
 - Fond `#111111` ; cartes `#1b1b1e` / `#161618` avec `--card-bg-gradient` et `--card-inner-shadow`.
 - Accent bordeaux `#7f2b3f` (hover `#99344c`), dégradés en `oklch`.
-- Texte `#ffffff`, gris clair `#a1a1aa`, gris subtil `#71717a`.
+- Texte `#ffffff`, gris clair `#a1a1aa`, gris subtil `#8a8a94` (contraste AA) ; texte bordeaux sur fond sombre : `--color-brand-text` `#e07a91` (le `#99344c` est trop sombre pour du texte).
 - Police unique : **Satoshi** variable (`Satoshi-Variable.woff2`).
+- Menu du haut : onglet collé en haut, de la largeur du contenu (`--content-width`, partagée avec `.linktree-shell`), coins arrondis en bas seulement, dégradé sombre + liseré bordeaux ; page active = encadré bordeaux qui glisse (`.site-navbar__indicator`, `initNavIndicator` : suit le survol, part de l'ancienne page au changement de page), se resserre au défilement (`.is-scrolled`, posé par `<tadano-header>` et par un petit script dans `404.html`), sans `backdrop-filter`. Sous 416 px (téléphones), « Studio » est masqué (le logo ramène à l'accueil).
 - Unités `rem` / `clamp()`, layout Grid / Flexbox.
 - Fond de page : bleu nuit `#07080d` + grille de points animée en vague (canvas, `DOT_WAVE` / `initDotWaveBackground` dans `js/main.js`) + lueurs violette / bordeaux en CSS (`.page-wrapper::before`). Sans JS ou avec « réduire les animations » : grille statique CSS. `fond_topo.webp` n'est plus utilisé. Vidéos d'en-tête `.webm` en rotation aléatoire.
+- Logo (déc. 2026) : `media/images/identite/logo-tadano-craft.webp` (fond transparent, en-tête + menu) et `logo-tadano-craft-carre.webp` (fond nuit, JSON-LD). L'ancien logo (bandes dégradées, `tranche1.webp`) n'est plus utilisé ; il reste visible sur des photos / mockups (tote bag, panneau « Design graphique », porte-clé, plaquette 3D) en attendant de nouveaux visuels.
 - Mascotte : personnage à tête de TV rétro (écran vert souriant, antenne, sweat bleu marine, gants blancs).
 
 ## Arborescence
@@ -41,9 +43,12 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 /css/boutique.css            Pastilles couleurs, galerie, modale commande
 /js/main.js                  STUDIO_CONFIG, header, modales, lightbox, carrousel 3D,
                              portfolio (REALISATIONS_PORTFOLIO), Instagram
+/js/sur-mesure.js             CATALOGUE_SUR_MESURE, COULEURS_SUR_MESURE, configurateur
+                             (couleurs par pièce, animation « retourner la plaque »)
 /js/boutique.js              CONFIG_BOUTIQUE, catalogue CSV, galerie 3D, totaux,
                              formulaire de commande, COULEURS_FILAMENTS
 /pages/boutique.html
+/pages/sur-mesure.html          Modèles semi-sur-mesure + configurateur 3D (js/sur-mesure.js)
 /pages/mentions-legales.html Mentions légales, CGV, RGPD
 /media/3d/                   Modèles .glb
 /media/images/{Boutique,Services,identite,realisations}/
@@ -77,7 +82,11 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 Structure complète, SEO local (JSON-LD `ProfessionalService` `#business` avec services, zone et `sameAs` ; `DesignAgency` n'existe pas dans schema.org), favicons sur toutes les pages, Bento 2x2 épuré, carte Google Maps mise à jour, portfolio auto + filtres, carrousel 3D (flèches, points, compteur, dézoom 130 %), validation formulaires, verrouillage scroll + bouton Retour mobile. Doublon `.header-pill` supprimé dans `@media (min-width: 64em)`.
 Nettoyage (déc. 2026) : code JS factorisé (overlays, bouton magnétique), CSS mort et polices statiques supprimés, `bureau.webp` supprimé, images redimensionnées (≤ 1600 px, `fond_topo` 148 Ko), `backdrop-filter` retiré de la navbar et de `.modal-backdrop`, carrousel 3D initialisé uniquement depuis `MODELS_3D`.
 Formulaire de contact en 4 étapes (type → précision + délai → description → coordonnées), `initContactStepper` / `CONTACT_PRECISIONS` dans `js/main.js`.
-Accueil retravaillé (déc. 2026) : accroche `h1` visible + boutons « Demander un devis » / « Voir les réalisations » + pilules d'engagements, section « Réalisations récentes » (`featured: true`), bouton « Demander un projet similaire » (lightbox + viewer 3D, pré-remplissage via `requestSimilarProject`), ancres `#services` / `#realisations` / `#sur-mesure`, bouton flottant en bas à droite masqué près de l'en-tête et du contact, textes resserrés et majuscules à la française. CTA unique : « Demander un devis ».
+Accueil retravaillé (déc. 2026) : accroche `h1` visible + pilules d'engagements (sans boutons dans l'en-tête) ; sur ordinateur, en-tête en deux colonnes : gros logo calé à gauche, accroche + pilules à droite, bas alignés (`align-items: end`) ; section « Réalisations récentes » (`featured: true`), bouton « Demander un projet similaire » (lightbox + viewer 3D, pré-remplissage via `requestSimilarProject`), ancres `#services` / `#realisations` / `#devis` (ouvre le formulaire ; ancien `#sur-mesure` toujours accepté), bouton flottant « Demander un devis » sur téléphone / tablette (centré en bas, visible dès l'arrivée, masqué près du contact et du pied de page ; caché sur ordinateur où « Contact » du menu suffit), textes resserrés et majuscules à la française. CTA unique : « Demander un devis ».
+Page semi-sur-mesure (déc. 2026, en local) : `pages/sur-mesure.html`, chevalet multifonction (`media/3d/chevalet-multifonction.glb` : une matière par élément, même nom que l'objet : Base, Emboitement, Plaque AV/AR, Fond rouge AV/AR, Texte blanc AV/AR, Cadre AV/AR, Icones jaunes AR ; Fond blanc et Texte noir (QR code) non modifiables ; animations « Retourner » / « Remettre »), pastilles couleurs par pièce en deux onglets « Design » / « Support » (`groupes`), la plaque se retourne seule si la pièce choisie est sur l'autre face (`face`), « Demander ce modèle » → formulaire de l'accueil pré-rempli (`sessionStorage` `tadanoDevisMessage` + `#devis-plv`), carte « Modèles personnalisables » sur l'accueil, lien « Modèles » dans le menu (le mot « sur mesure » est réservé à l'accroche). Ordinateur : carte 3D et panneau de même hauteur, bouton « Retourner la plaque » sous les couleurs. Téléphone / tablette (< 64em) : viewer épinglé en haut (sticky), boutons « Retourner » et « Tourner à 360° » côte à côte sous le modèle, jamais par-dessus (deux boutons `[data-flip-plaque]`, un seul visible selon l'écran), pastilles sur une ligne qui défile, étapes et pastilles d'en-tête masquées (accueil aussi).
+Optimisation (déc. 2026) : GLB de l'accueil allégés (3,4 Mo → 1,3 Mo : sommets fusionnés + `KHR_mesh_quantization`, rendu identique), viewer de l'accueil en `loading="lazy"`, lueur bordeaux derrière les viewers, page Sur mesure dans sitemap / llms.txt / JSON-LD `Product`, lien « Sur mesure » aussi dans le menu de `404.html`, image de partage `media/images/identite/partage-reseaux.jpg` (1200×630, JPG pour la compatibilité WhatsApp / Facebook) sur l'accueil et Sur mesure, préchargement de Satoshi + preconnect du viewer, contour de focus clavier global. Nouveau GLB exporté : le faire optimiser de la même façon.
+Réalisations triées par date (déc. 2026) : champ `date: "AAAA-MM-JJ"` dans `REALISATIONS_PORTFOLIO` (`realisationsParDate`) ; la carte « Mes réalisations » (`#realisationsStack`) tire 2 réalisations au hasard selon `APERCU_REALISATIONS` ("jour" par défaut, ou "heure" / "visite" / "recentes"), sans répéter la paire de la veille ; `apercu: false` exclut une photo du tirage ; la galerie commence par les plus récentes. `vignette: true` = version légère 720 px dans `realisations/vignettes/` (même nom, facultatif ; le zoom garde l'original). Galerie remplie à la première ouverture (`avantOuverture`). Dates initiales = date d'ajout dans git (à corriger si besoin).
+Accessibilité (déc. 2026) : focus clavier gardé dans les fenêtres et la lightbox puis rendu à l'élément d'origine (`setOverlayVisible`), lien « Aller au contenu » (`.skip-link`, posé par `<tadano-header>` et dans `404.html`), pied de page identique partout (Studio, Modèles personnalisables, Boutique, Mentions légales, Instagram ; sans séparateurs « • »), sauf Boutique non modifiée.
 Visibilité IA (déc. 2026) : `llms.txt`, sitemap à jour, ancres `#devis-design` / `#devis-impression3d` / `#devis-plv` (formulaire pré-rempli). Toujours écrire « Tadano Craft » en entier (homonyme : Tadano Ltd, grues).
 
 ## À faire
@@ -85,11 +94,10 @@ Visibilité IA (déc. 2026) : `llms.txt`, sitemap à jour, ancres `#devis-design
 1. **Boutique** : pas encore ouverte, catalogue Google Sheets volontairement vide (ne pas le signaler comme un bug). À l'ouverture : remplir le catalogue, relire `js/boutique.js` / `css/boutique.css`.
 2. **Montée en gamme (optionnel)**
    - Bloc « Qui je suis » (photo / mascotte + parcours) et avis clients (à fournir par Valentino).
-   - Lueur radiale bordeaux derrière `<model-viewer>`.
    - Portfolio en mini-études de cas.
    - Boutique : pilules de réassurance, bouton vers `media/images/Boutique/nuancier.webp` dans la modale, affichage auto IBAN + référence `TC-AAMMJJ-XXXX` dès que le vrai IBAN est mis.
 3. **Pistes futures**
-   - AR sur `<model-viewer>` (`ar ar-modes="webxr scene-viewer quick-look"`) + posters `.webp`.
+   - Sur mesure : catalogue et couleurs disponibles par modèle lus depuis le Google Sheet (onglet dédié), comme la boutique ; autres modèles et designs de plaque.
    - Upload photo dans le formulaire de devis (stockage Google Drive via Apps Script).
    - Google Search Console (sitemap) + Google Business Profile.
    - `tadanocraft.be` en redirection 301 vers `.com`.
@@ -97,7 +105,9 @@ Visibilité IA (déc. 2026) : `llms.txt`, sitemap à jour, ancres `#devis-design
 
 ## Façon de travailler
 
-- Site volontairement centré sur une seule page d'accueil (esprit Linktree amélioré) : pas de nouvelles pages sans demande explicite.
+- Ton : toujours à la première personne (« je »), jamais « nous » ni « le studio » (studio indépendant).
+
+- Site volontairement centré sur une seule page d'accueil (esprit Linktree amélioré) : pas de nouvelles pages sans demande explicite. Exception validée : `pages/sur-mesure.html` (modèles semi-sur-mesure).
 
 - Répondre en français.
 - Faire des modifications ciblées ; montrer ce qui change et pourquoi.

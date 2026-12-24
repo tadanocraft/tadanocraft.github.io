@@ -13,12 +13,12 @@
     <!-- Favicons -->
     <link
       rel="icon"
-      type="image/webp"
-      href="media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+      type="image/png"
+      href="media/images/identite/favicon.png"
     />
     <link
       rel="apple-touch-icon"
-      href="media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+      href="media/images/identite/icone-iphone.png"
     />
 
     <!-- Open Graph -->
@@ -34,8 +34,15 @@
     <meta property="og:url" content="https://tadanocraft.com/" />
     <meta
       property="og:image"
-      content="https://tadanocraft.com/media/images/identite/tranche1.webp"
+      content="https://tadanocraft.com/media/images/identite/partage-reseaux.jpg"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tadano Craft — Design graphique et impression 3D sur mesure à Charleroi"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Données structurées SEO -->
     <script type="application/ld+json">
@@ -45,8 +52,8 @@
         "@id": "https://tadanocraft.com/#business",
         "name": "Tadano Craft",
         "url": "https://tadanocraft.com/",
-        "logo": "https://tadanocraft.com/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp",
-        "image": "https://tadanocraft.com/media/images/identite/tranche1.webp",
+        "logo": "https://tadanocraft.com/media/images/identite/logo-tadano-craft-carre.webp",
+        "image": "https://tadanocraft.com/media/images/identite/partage-reseaux.jpg",
         "description": "Studio indépendant de design graphique et d'impression 3D sur mesure basé à Charleroi : logos, identités visuelles, lettrages, pièces imprimées en 3D, présentoirs et chevalets NFC pour avis Google.",
         "disambiguatingDescription": "Studio de design graphique et d'impression 3D à Charleroi (Belgique).",
         "slogan": "Design graphique & impression 3D sur mesure, à Charleroi",
@@ -127,7 +134,8 @@
               "itemOffered": {
                 "@type": "Service",
                 "name": "Chevalets NFC et supports PLV",
-                "description": "Chevalets NFC / QR pour avis Google, présentoirs de comptoir, porte-cartes de visite."
+                "description": "Chevalets NFC / QR pour avis Google, présentoirs de comptoir, porte-cartes de visite.",
+                "url": "https://tadanocraft.com/pages/sur-mesure.html"
               }
             },
             {
@@ -142,6 +150,16 @@
         }
       }
     </script>
+
+    <!-- Chargement anticipé : police et serveur du viewer 3D -->
+    <link
+      rel="preload"
+      href="media/fonts/Satoshi_woff2/Satoshi-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preconnect" href="https://ajax.googleapis.com" />
 
     <!-- Visionneuse 3D Google -->
     <script
@@ -171,34 +189,28 @@
       <header class="site-header animate-slide-up" style="--delay: 100ms">
         <div class="header-content">
           <img
-            src="media/images/identite/tranche1.webp"
+            src="media/images/identite/logo-tadano-craft.webp"
             alt="TADANO CRAFT — Studio Design 2D et Création 3D à Charleroi"
-            width="1420"
-            height="758"
+            width="1400"
+            height="914"
             loading="eager"
             class="logo-header"
           />
-          <h1 class="header-tagline">
-            Design graphique &amp; impression&nbsp;3D sur mesure, à Charleroi
-          </h1>
-          <div class="header-actions">
-            <button
-              type="button"
-              class="btn-hero"
-              data-modal-open="modalContact"
-            >
-              Demander un devis
-            </button>
-            <a href="#realisations" class="btn-hero btn-hero--ghost"
-              >Voir les réalisations</a
-            >
+          <!-- Sur ordinateur : colonne de droite (logo à gauche) -->
+          <div class="header-text">
+            <p class="header-eyebrow">Studio de design &amp; atelier 3D</p>
+            <h1 class="header-tagline">
+              <span class="header-tagline__accent">Design</span> graphique &amp;
+              impression&nbsp;<span class="header-tagline__accent">3D</span>
+              sur&nbsp;mesure, à&nbsp;Charleroi
+            </h1>
+            <ul class="header-pills" aria-label="Les engagements de l'atelier">
+              <li class="header-pill">Atelier local</li>
+              <li class="header-pill">Création sur mesure</li>
+              <li class="header-pill">Impression 3D en 3 à 5 jours</li>
+              <li class="header-pill">Main propre ou envoi</li>
+            </ul>
           </div>
-          <ul class="header-pills" aria-label="Les engagements de l'atelier">
-            <li class="header-pill">Atelier local</li>
-            <li class="header-pill">Création sur mesure</li>
-            <li class="header-pill">Impression 3D en 3 à 5 jours</li>
-            <li class="header-pill">Main propre ou envoi</li>
-          </ul>
         </div>
       </header>
 
@@ -254,7 +266,8 @@
               tabindex="0"
               data-modal-open="modalRealisations"
             >
-              <div class="card-stack">
+              <!-- Aperçu rempli par js/main.js : les 2 réalisations les plus récentes -->
+              <div class="card-stack" id="realisationsStack">
                 <img
                   src="media/images/realisations/Print-my-car.webp"
                   width="800"
@@ -283,9 +296,9 @@
               class="bento-card bento-card--cover tilt-effect"
             >
               <img
-                src="media/images/identite/Bag_Chair_Mockup_Tadano.webp"
-                width="800"
-                height="800"
+                src="media/images/identite/Bag_Chair_Mockup_Tadano-720.webp"
+                width="720"
+                height="540"
                 loading="lazy"
                 class="bento-card__bg"
                 alt="La Boutique Tadano Craft — Objets 3D &amp; Créations"
@@ -333,7 +346,7 @@
             class="section-block viewer-section animate-slide-up"
             style="--delay: 300ms"
           >
-            <h2 class="section-title mobile-section-heading">Mes projets 3D</h2>
+            <h2 class="section-title mobile-section-heading">Réalisations en 3D</h2>
             <div class="viewer-card" id="viewerCard">
               <!-- Barre supérieure : titre du modèle et compteur -->
               <div class="viewer-header-bar">
@@ -402,6 +415,7 @@
               <!-- Visionneuse 3D unique -->
               <model-viewer
                 id="studioModelViewer"
+                loading="lazy"
                 camera-orbit="35deg 65deg 130%"
                 max-camera-orbit="auto 90deg 160%"
                 auto-rotate
@@ -478,6 +492,56 @@
               </button>
             </div>
             <div id="workPreview" class="work-grid"></div>
+          </section>
+
+          <!-- Produit phare semi-sur-mesure : lien vers pages/sur-mesure.html -->
+          <section
+            id="personnalisables"
+            class="section-block custom-section animate-slide-up"
+            style="--delay: 380ms"
+            aria-labelledby="titleCustom"
+          >
+            <div class="work-section__head">
+              <h2 id="titleCustom" class="section-title">
+                Modèles personnalisables
+              </h2>
+              <a href="pages/sur-mesure.html" class="btn-text work-section__all"
+                >Tout voir →</a
+              >
+            </div>
+            <a
+              href="pages/sur-mesure.html#chevalet-multifonction"
+              class="custom-card tilt-effect"
+            >
+              <model-viewer
+                id="customTeaserViewer"
+                data-chevalet-vitrine
+                class="custom-card__viewer"
+                src="media/3d/chevalet-multifonction.glb"
+                alt="Chevalet multifonction personnalisable"
+                loading="lazy"
+                camera-orbit="55deg 75deg 105%"
+                auto-rotate
+                rotation-per-second="14deg"
+                interaction-prompt="none"
+                tone-mapping="commerce"
+                shadow-intensity="0.7"
+                environment-image="neutral"
+                exposure="0.9"
+                tabindex="-1"
+                aria-hidden="true"
+              ></model-viewer>
+              <div class="custom-card__body">
+                <span class="custom-card__tag">Nouveau</span>
+                <h3 class="custom-card__title">Chevalet multifonction</h3>
+                <p class="custom-card__text">
+                  Plaque réversible à vos couleurs et à votre design (coins
+                  arrondis, logo), avec QR code ou puce NFC en option.
+                </p>
+                <span class="custom-card__price">À partir de 30 €</span>
+                <span class="custom-card__cta">Personnaliser →</span>
+              </div>
+            </a>
           </section>
 
           <!-- Section Contact et Infos -->
@@ -586,19 +650,26 @@
 
         <footer class="site-footer">
           <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <!-- Pied de page : identique sur toutes les pages -->
           <nav aria-label="Pied de page" class="site-footer__links">
+            <a href="index.html">Le Studio</a>
+            <a href="pages/sur-mesure.html">Modèles personnalisables</a>
             <a href="pages/boutique.html">La Boutique</a>
-            <span>•</span>
             <a href="pages/mentions-legales.html">Mentions légales &amp; CGV</a>
+            <a
+              href="https://www.instagram.com/tadanocraft/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Instagram</a
+            >
           </nav>
         </footer>
       </main>
     </div>
 
-    <!-- Bouton d'action flottant (affiché uniquement sur grand écran PC) -->
-    <div class="fab-wrapper is-hidden">
+    <!-- Bouton d'action flottant (téléphone / tablette ; sur ordinateur : « Contact » du menu) -->
+    <div class="fab-wrapper">
       <button
-        id="magneticBtn"
         type="button"
         class="btn-fab"
         data-modal-open="modalContact"
@@ -713,6 +784,9 @@
                   de comptoir, porte-cartes de visite, éléments de stand : des
                   supports à vos couleurs, en boutique comme en salon.
                 </p>
+                <a href="pages/sur-mesure.html" class="masonry-item__link"
+                  >Voir les modèles personnalisables →</a
+                >
               </figcaption>
             </figure>
           </div>

@@ -13,12 +13,12 @@
     <!-- Favicons -->
     <link
       rel="icon"
-      type="image/webp"
-      href="/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+      type="image/png"
+      href="/media/images/identite/favicon.png"
     />
     <link
       rel="apple-touch-icon"
-      href="/media/images/identite/1000x1000px%20-%20Fond%20vagues%20v.webp"
+      href="/media/images/identite/icone-iphone.png"
     />
 
     <link rel="stylesheet" href="/css/style.css" />
@@ -122,6 +122,7 @@
   </head>
   <body class="page-wrapper has-top-nav">
     <!-- Barre de navigation avec liens absolus sûrs depuis n'importe quelle URL cassée -->
+    <a href="#contenu" class="skip-link">Aller au contenu</a>
     <nav class="site-navbar" aria-label="Navigation principale">
       <div class="site-navbar__inner">
         <a
@@ -130,15 +131,18 @@
           aria-label="Accueil Tadano Craft"
         >
           <img
-            src="/media/images/identite/tranche1.webp"
+            src="/media/images/identite/logo-tadano-craft.webp"
             alt="Tadano Craft"
-            width="90"
+            width="74"
             height="48"
             class="site-navbar__logo"
           />
         </a>
         <div class="site-navbar__links">
-          <a href="/index.html" class="site-navbar__link">Studio</a>
+          <a href="/index.html" class="site-navbar__link site-navbar__link--home"
+            >Studio</a
+          >
+          <a href="/pages/sur-mesure.html" class="site-navbar__link">Modèles</a>
           <a href="/pages/boutique.html" class="site-navbar__link">
             <svg
               class="icon-sm"
@@ -156,13 +160,27 @@
             </svg>
             <span>Boutique</span>
           </a>
-          <a href="/index.html#sur-mesure" class="site-navbar__cta">Contact</a>
+          <a href="/index.html#devis" class="site-navbar__cta"
+            >Contact
+            <svg class="icon-sm site-navbar__cta-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M13 6l6 6-6 6" /></svg></a
+          >
         </div>
       </div>
     </nav>
 
+    <script>
+      "use strict";
+      // Îlot du menu resserré au défilement (même effet que les autres pages)
+      (function () {
+        const nav = document.querySelector(".site-navbar");
+        const maj = () => nav.classList.toggle("is-scrolled", window.scrollY > 24);
+        maj();
+        window.addEventListener("scroll", maj, { passive: true });
+      })();
+    </script>
+
     <div class="linktree-shell">
-      <main class="main-container">
+      <main class="main-container" id="contenu" tabindex="-1">
         <div class="error-shell">
           <section
             class="error-card animate-slide-up"
@@ -192,13 +210,17 @@
 
         <footer class="site-footer">
           <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <!-- Pied de page : identique sur toutes les pages -->
           <nav aria-label="Pied de page" class="site-footer__links">
             <a href="/index.html">Le Studio</a>
-            <span>•</span>
+            <a href="/pages/sur-mesure.html">Modèles personnalisables</a>
             <a href="/pages/boutique.html">La Boutique</a>
-            <span>•</span>
-            <a href="/pages/mentions-legales.html"
-              >Mentions légales &amp; CGV</a
+            <a href="/pages/mentions-legales.html">Mentions légales &amp; CGV</a>
+            <a
+              href="https://www.instagram.com/tadanocraft/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Instagram</a
             >
           </nav>
         </footer>

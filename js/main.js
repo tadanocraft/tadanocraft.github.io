@@ -32,12 +32,19 @@ const MODELS_3D = [
 
 // Liste express « Mes réalisations » : 1 ligne = 1 photo dans la galerie !
 // Dossier par défaut : media/images/realisations/
+// date : "AAAA-MM-JJ" (date de la réalisation) → les plus récentes passent en premier
+//        partout : aperçu de la carte « Mes réalisations », galerie, accueil.
+//        Pour une nouvelle photo : ajouter une ligne avec la date du jour, c'est tout.
 // featured: true → affichée aussi dans « Réalisations récentes » sur l'accueil (4 max)
+// apercu: false  → jamais tirée au sort pour l'aperçu de la carte (ex. visuel de Noël)
+// vignette: true → version légère (720 px) dans realisations/vignettes/, même nom.
+//        Facultatif : sans cette ligne, la photo d'origine est affichée partout.
 // contact : type pré-sélectionné par « Demander un projet similaire »
 //           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
   {
     file: "Pierret_Camionette.webp",
+    date: "2026-11-24",
     title: "Lettrage utilitaire — Pierret",
     cat: "Design 2D",
     alt: "Design graphique et lettrage publicitaire sur camionnette Pierret — Tadano Craft",
@@ -45,6 +52,8 @@ const REALISATIONS_PORTFOLIO = [
   },
   {
     file: "JHC_Chevalet.webp",
+    vignette: true,
+    date: "2026-12-10",
     title: "Chevalet QR de prise de RDV — Jacob Haute Coiffure",
     cat: "Impression 3D",
     alt: "Présentoir comptoir imprimé en 3D avec QR code prise de RDV — Tadano Craft Charleroi",
@@ -53,6 +62,8 @@ const REALISATIONS_PORTFOLIO = [
   },
   {
     file: "boite-refermable.webp",
+    vignette: true,
+    date: "2026-11-24",
     title: "Boîte de rangement texturée",
     cat: "Impression 3D",
     alt: "Conception et impression 3D d'une boîte refermable sur mesure — Tadano Craft",
@@ -60,6 +71,8 @@ const REALISATIONS_PORTFOLIO = [
   },
   {
     file: "Print-my-car.webp",
+    vignette: true,
+    date: "2026-11-24",
     title: "Plaque déco en relief — Print My Car",
     cat: "Impression 3D",
     alt: "Modélisation et impression 3D automobile Print My Car — Tadano Craft",
@@ -67,35 +80,59 @@ const REALISATIONS_PORTFOLIO = [
   },
   {
     file: "pot-de-pates-orange.webp",
+    vignette: true,
+    date: "2026-11-28",
     title: "Pot de rangement sur mesure (orange)",
     cat: "Impression 3D",
     alt: "Pot de rangement alimentaire orange conçu et imprimé en 3D — Tadano Craft Charleroi",
   },
   {
     file: "pot-de-pates-vert.webp",
+    vignette: true,
+    date: "2026-11-28",
     title: "Pot de rangement sur mesure (vert)",
     cat: "Impression 3D",
     alt: "Pot de rangement alimentaire vert conçu et imprimé en 3D — Tadano Craft Charleroi",
   },
   {
     file: "Tadano-Craft_Porte-cle.webp",
+    vignette: true,
+    date: "2026-11-24",
     title: "Porte-clés bicolore Tadano Craft",
     cat: "Impression 3D",
     alt: "Porte-clés personnalisé imprimé en 3D aux couleurs Tadano Craft",
   },
   {
     file: "ventilation.webp",
+    vignette: true,
+    date: "2026-11-24",
     title: "Grille de ventilation technique",
     cat: "Impression 3D",
     alt: "Pièce de ventilation technique conçue et imprimée en 3D sur mesure — Tadano Craft",
   },
   {
     file: "Grand-Visuel-Noel.webp",
+    vignette: true,
+    date: "2026-11-24",
     title: "Habillage de vitrine grand format — Noël",
     cat: "Design 2D",
     alt: "Création graphique grand format édition Noël — Tadano Craft",
   },
 ];
+
+// Aperçu de la carte « Mes réalisations » sur l'accueil :
+//   "jour"     → 2 réalisations au hasard, qui changent chaque jour (conseillé)
+//   "heure"    → change toutes les heures
+//   "visite"   → change à chaque chargement de page
+//   "recentes" → toujours les 2 plus récentes (selon la date)
+const APERCU_REALISATIONS = "jour";
+
+// Réalisations triées de la plus récente à la plus ancienne (sans date : à la fin)
+function realisationsParDate(liste = REALISATIONS_PORTFOLIO) {
+  return [...liste].sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || "")),
+  );
+}
 
 /* ==========================================================================
    2. VALIDATION INTERACTIVE & FILTRE ANTI-TROLL (PARTAGÉ STUDIO + BOUTIQUE)
@@ -116,7 +153,6 @@ const MOTS_INTERDITS = [
   "fuck",
   "shit",
   "bitch",
-  "azer",
   "azerty",
   "qsdf",
   "wxcv",
@@ -275,27 +311,36 @@ class TadanoHeader extends HTMLElement {
     const pagesBase = inPages ? "" : "pages/";
 
     const isBoutique = window.location.pathname.includes("boutique.html");
+    const isSurMesure = window.location.pathname.includes("sur-mesure.html");
     // Le formulaire de contact n'existe que sur l'accueil
     const isHome = !inPages;
 
     const ctaHtml = isHome
-      ? `<button type="button" class="site-navbar__cta" data-modal-open="modalContact">Contact</button>`
-      : `<a href="${base}index.html#sur-mesure" class="site-navbar__cta">Contact</a>`;
+      ? `<button type="button" class="site-navbar__cta" data-modal-open="modalContact">Contact<svg class="icon-sm site-navbar__cta-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M13 6l6 6-6 6" /></svg></button>`
+      : `<a href="${base}index.html#devis" class="site-navbar__cta">Contact<svg class="icon-sm site-navbar__cta-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M13 6l6 6-6 6" /></svg></a>`;
+
+    // Cible du lien d'évitement : le contenu principal de la page
+    const main = document.querySelector("main");
+    if (main && !main.id) main.id = "contenu";
+    if (main && !main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
 
     this.innerHTML = `
+      <a href="#${main?.id || "contenu"}" class="skip-link">Aller au contenu</a>
       <nav class="site-navbar" aria-label="Navigation principale">
         <div class="site-navbar__inner">
           <a href="${base}index.html" class="site-navbar__brand" aria-label="Accueil Tadano Craft">
             <img
-              src="${base}media/images/identite/tranche1.webp"
+              src="${base}media/images/identite/logo-tadano-craft.webp"
               alt="Tadano Craft"
-              width="90"
+              width="74"
               height="48"
               class="site-navbar__logo"
             />
           </a>
           <div class="site-navbar__links">
-            <a href="${base}index.html" class="site-navbar__link ${isHome ? "is-active" : ""}">Studio</a>
+            <span class="site-navbar__indicator" aria-hidden="true"></span>
+            <a href="${base}index.html" class="site-navbar__link site-navbar__link--home ${isHome ? "is-active" : ""}">Studio</a>
+            <a href="${pagesBase}sur-mesure.html" class="site-navbar__link ${isSurMesure ? "is-active" : ""}">Modèles</a>
             <a href="${pagesBase}boutique.html" class="site-navbar__link ${isBoutique ? "is-active" : ""}">
               <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -307,7 +352,79 @@ class TadanoHeader extends HTMLElement {
         </div>
       </nav>
     `;
+
+    initNavIndicator(this.querySelector(".site-navbar__links"));
+
+    // Barre resserrée dès qu'on fait défiler la page
+    const nav = this.querySelector(".site-navbar");
+    const majDefilement = () =>
+      nav.classList.toggle("is-scrolled", window.scrollY > 24);
+    majDefilement();
+    window.addEventListener("scroll", majDefilement, { passive: true });
   }
+}
+
+// Encadré qui glisse derrière la page active (et vers le lien survolé).
+// En changeant de page, il part de la position de l'ancienne page.
+function initNavIndicator(links) {
+  const indicator = links?.querySelector(".site-navbar__indicator");
+  const active = links?.querySelector(".site-navbar__link.is-active");
+  if (!indicator) return;
+  const CLE = "tadanoNavIndicator";
+
+  function placer(cible, anime = true) {
+    if (!cible || cible.offsetParent === null) {
+      indicator.classList.remove("is-visible");
+      return;
+    }
+    indicator.classList.toggle("is-instant", !anime);
+    indicator.style.width = `${cible.offsetWidth}px`;
+    indicator.style.height = `${cible.offsetHeight}px`;
+    indicator.style.transform = `translate(${cible.offsetLeft}px, ${cible.offsetTop}px)`;
+    indicator.classList.add("is-visible");
+  }
+
+  // Départ : position mémorisée de la page précédente, puis glissement
+  let depart = null;
+  try {
+    depart = JSON.parse(sessionStorage.getItem(CLE) || "null");
+    sessionStorage.removeItem(CLE);
+  } catch (err) {
+    /* stockage indisponible */
+  }
+  if (depart && active) {
+    indicator.classList.add("is-instant", "is-visible");
+    indicator.style.width = `${depart.w}px`;
+    indicator.style.height = `${active.offsetHeight}px`;
+    indicator.style.transform = `translate(${depart.x}px, ${active.offsetTop}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => placer(active)));
+  } else {
+    placer(active, false);
+  }
+
+  links.querySelectorAll(".site-navbar__link").forEach((lien) => {
+    lien.addEventListener("mouseenter", () => placer(lien));
+    lien.addEventListener("focus", () => placer(lien));
+    lien.addEventListener("click", () => {
+      if (!active) return;
+      try {
+        sessionStorage.setItem(
+          CLE,
+          JSON.stringify({ x: active.offsetLeft, w: active.offsetWidth }),
+        );
+      } catch (err) {
+        /* stockage indisponible */
+      }
+    });
+  });
+  links.addEventListener("mouseleave", () => placer(active));
+  links.addEventListener("focusout", (e) => {
+    if (!links.contains(e.relatedTarget)) placer(active);
+  });
+
+  // Recalage après chargement de la police et au redimensionnement
+  document.fonts?.ready.then(() => placer(active, false));
+  window.addEventListener("resize", () => placer(active, false), { passive: true });
 }
 
 customElements.define("tadano-header", TadanoHeader);
@@ -348,10 +465,72 @@ function syncBodyScroll() {
 
 window.setPageScrollLock = setPageScrollLock;
 
+/* Focus clavier des calques (fenêtres + lightbox) : il entre dans le calque
+   à l'ouverture, y reste (Tab / Maj+Tab), puis revient sur l'élément d'origine */
+const SELECTEUR_FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function elementsFocusables(conteneur) {
+  return [...conteneur.querySelectorAll(SELECTEUR_FOCUSABLE)].filter(
+    (el) =>
+      !el.closest(".form-trap, [hidden], [aria-hidden='true']") &&
+      el.getClientRects().length > 0,
+  );
+}
+
+function focusDansCalque(el) {
+  const essayer = () => {
+    if (!el.classList.contains("is-open") || el.contains(document.activeElement)) return;
+    const cible = elementsFocusables(el)[0];
+    cible?.focus({ preventScroll: true });
+  };
+  setTimeout(essayer, 60);
+  setTimeout(essayer, 320); // après l'animation d'ouverture
+}
+
 function setOverlayVisible(el, visible) {
+  if (visible && !el.classList.contains("is-open")) {
+    const actif = document.activeElement;
+    if (actif && actif !== document.body && !el.contains(actif)) el.__opener = actif;
+  }
   el.classList.toggle("is-open", visible);
   el.setAttribute("aria-hidden", String(!visible));
+
+  if (visible) {
+    focusDansCalque(el);
+  } else if (el.contains(document.activeElement) || document.activeElement === document.body) {
+    // Rend le focus : au calque encore ouvert dessous, sinon à l'élément d'origine
+    const opener = el.__opener;
+    setTimeout(() => {
+      const dessus = overlayStack.length
+        ? document.getElementById(overlayStack[overlayStack.length - 1])
+        : null;
+      if (dessus && dessus !== el) focusDansCalque(dessus);
+      else if (opener?.isConnected) opener.focus({ preventScroll: true });
+    }, 0);
+  }
 }
+
+// Tab / Maj+Tab restent dans le calque du dessus
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || !overlayStack.length) return;
+  const calque = document.getElementById(overlayStack[overlayStack.length - 1]);
+  if (!calque) return;
+  const focusables = elementsFocusables(calque);
+  if (!focusables.length) return;
+  const premier = focusables[0];
+  const dernier = focusables[focusables.length - 1];
+  if (!calque.contains(document.activeElement)) {
+    e.preventDefault();
+    premier.focus();
+  } else if (e.shiftKey && document.activeElement === premier) {
+    e.preventDefault();
+    dernier.focus();
+  } else if (!e.shiftKey && document.activeElement === dernier) {
+    e.preventDefault();
+    premier.focus();
+  }
+});
 
 // Ajoute un calque à la pile + une entrée d'historique (bouton Retour mobile)
 function pushOverlay(name) {
@@ -380,9 +559,14 @@ function closeTopOverlay(fromPopState = false) {
   }
 }
 
+// Actions à faire une seule fois, juste avant la première ouverture d'une fenêtre
+const avantOuverture = {};
+
 function openModal(id) {
   const modal = document.getElementById(id);
   if (!modal || modal.classList.contains("is-open")) return;
+  avantOuverture[id]?.();
+  delete avantOuverture[id];
   setOverlayVisible(modal, true);
   pushOverlay(id);
 }
@@ -510,6 +694,11 @@ function resolvePortfolioSrc(file) {
   return `media/images/realisations/${clean}`;
 }
 
+// Image affichée dans les cartes et la galerie (le zoom garde la photo d'origine)
+function portfolioThumbSrc(item) {
+  return resolvePortfolioSrc(item.vignette ? `vignettes/${item.file}` : item.file);
+}
+
 function contactTypeFor(item) {
   return item.contact || (item.cat === "Design 2D" ? "design" : "impression3d");
 }
@@ -536,18 +725,16 @@ function initWorkPreview() {
   const previewEl = document.getElementById("workPreview");
   if (!previewEl) return;
 
-  const featured = REALISATIONS_PORTFOLIO.filter((item) => item.featured);
-  const items = (featured.length ? featured : REALISATIONS_PORTFOLIO).slice(
-    0,
-    4,
-  );
+  const recentes = realisationsParDate();
+  const featured = recentes.filter((item) => item.featured);
+  const items = (featured.length ? featured : recentes).slice(0, 4);
 
   previewEl.innerHTML = items
     .map(
       (item) => `
         <figure class="work-tile" ${portfolioTileAttrs(item)}>
           <img
-            src="${escapeHtml(resolvePortfolioSrc(item.file))}"
+            src="${escapeHtml(portfolioThumbSrc(item))}"
             width="600"
             height="750"
             loading="lazy"
@@ -563,6 +750,71 @@ function initWorkPreview() {
     .join("");
 }
 
+// Tirage au hasard « stable » : même graine = même résultat (ex. toute la journée)
+function melangeAvecGraine(liste, graine) {
+  // Brasse la graine : deux jours qui se suivent donnent des tirages bien différents
+  let etat = Math.imul((graine ^ 0x9e3779b9) >>> 0, 0x85ebca6b) >>> 0;
+  etat = Math.imul(etat ^ (etat >>> 13), 0xc2b2ae35) >>> 0;
+  const hasard = () => {
+    etat = (etat + 0x6d2b79f5) >>> 0;
+    let t = etat;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const copie = [...liste];
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(hasard() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie;
+}
+
+// Graine du tirage pour une date donnée (jour ou heure selon le réglage)
+function graineApercu(date) {
+  const jour =
+    date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  if (APERCU_REALISATIONS === "jour") return jour;
+  if (APERCU_REALISATIONS === "heure") return jour * 100 + date.getHours();
+  if (APERCU_REALISATIONS === "visite") return Math.floor(Math.random() * 1e9);
+  return undefined;
+}
+
+function choixApercuRealisations() {
+  const maintenant = new Date();
+  const graine = graineApercu(maintenant);
+  const candidates = REALISATIONS_PORTFOLIO.filter((item) => item.apercu !== false);
+  if (graine === undefined || candidates.length < 3) return realisationsParDate(candidates);
+
+  const tirage = melangeAvecGraine(candidates, graine);
+  // Évite de remontrer exactement la même paire que la période précédente
+  if (APERCU_REALISATIONS !== "visite") {
+    const pas = APERCU_REALISATIONS === "heure" ? 3600000 : 86400000;
+    const avant = graineApercu(new Date(maintenant.getTime() - pas));
+    const veille = melangeAvecGraine(candidates, avant).slice(0, 2);
+    const memePaire = tirage.slice(0, 2).every((item) => veille.includes(item));
+    if (memePaire) [tirage[1], tirage[2]] = [tirage[2], tirage[1]];
+  }
+  return tirage;
+}
+
+// Carte « Mes réalisations » de l'accueil : aperçu selon APERCU_REALISATIONS
+function initRealisationsCard() {
+  const stack = document.getElementById("realisationsStack");
+  if (!stack) return;
+  const [premiere, deuxieme] = choixApercuRealisations();
+  const front = stack.querySelector(".card-stack__img--front");
+  const back = stack.querySelector(".card-stack__img--back");
+  [
+    [front, premiere],
+    [back, deuxieme],
+  ].forEach(([img, item]) => {
+    if (!img || !item) return;
+    img.src = portfolioThumbSrc(item);
+    img.alt = item.alt || item.title || "Réalisation Tadano Craft";
+  });
+}
+
 function initPortfolioGallery() {
   const gridEl = document.getElementById("portfolioGrid");
   const filtersEl = document.getElementById("portfolioFilters");
@@ -575,14 +827,15 @@ function initPortfolioGallery() {
   ];
 
   function renderItems() {
+    const recentes = realisationsParDate();
     const visibleItems =
       activeCat === "Tous"
-        ? REALISATIONS_PORTFOLIO
-        : REALISATIONS_PORTFOLIO.filter((item) => item.cat === activeCat);
+        ? recentes
+        : recentes.filter((item) => item.cat === activeCat);
 
     gridEl.innerHTML = visibleItems
       .map((item) => {
-        const src = escapeHtml(resolvePortfolioSrc(item.file));
+        const src = escapeHtml(portfolioThumbSrc(item));
         const title = escapeHtml(item.title || "Réalisation Tadano Craft");
 
         return `
@@ -639,7 +892,8 @@ function initPortfolioGallery() {
     }
   }
 
-  renderItems();
+  // Photos chargées seulement à la première ouverture de la fenêtre
+  avantOuverture.modalRealisations = renderItems;
 }
 
 /* ==========================================================================
@@ -1149,18 +1403,46 @@ function initDotWaveBackground() {
 document.addEventListener("DOMContentLoaded", () => {
   initDotWaveBackground();
   initPortfolioGallery();
+  initRealisationsCard();
   initWorkPreview();
   initStudio3DCarousel();
   contactStepper = initContactStepper();
 
-  // Ancres directes : tadanocraft.com/#sur-mesure, /#services, /#realisations,
+  // Chevalet de la section « Modèles personnalisables » : les couleurs par
+  // défaut sont déjà dans le fichier GLB
+  const animationsReduites = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  document.querySelectorAll("[data-chevalet-vitrine]").forEach((vitrine) => {
+    if (animationsReduites) vitrine.removeAttribute("auto-rotate");
+  });
+
+  // Ancres directes : tadanocraft.com/#devis (ancien lien : #sur-mesure), /#services, /#realisations,
   // /#devis-design, /#devis-impression3d, /#devis-plv (formulaire pré-rempli)
   const hash = window.location.hash;
+  if (/^#(devis|sur-mesure|services)/.test(hash)) {
+    // Ancre consommée : la fenêtre ne se rouvre pas à l'actualisation
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }
   const devisMatch = hash.match(/^#devis-(design|impression3d|plv|autre)$/);
   if (devisMatch && contactStepper) {
     contactStepper.prefill(devisMatch[1]);
+    // Message préparé par le configurateur de pages/sur-mesure.html
+    try {
+      const message = sessionStorage.getItem("tadanoDevisMessage");
+      if (message) {
+        document.getElementById("inputProjet").value = message;
+        sessionStorage.removeItem("tadanoDevisMessage");
+      }
+    } catch (err) {
+      /* stockage indisponible : formulaire sans message */
+    }
     openModal("modalContact");
-  } else if (hash === "#sur-mesure") {
+  } else if (hash === "#devis" || hash === "#sur-mesure") {
     openModal("modalContact");
   } else if (hash === "#services") {
     openModal("modalServices");
@@ -1269,89 +1551,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeTopOverlay();
   });
 
-  // E. Bouton magnétique à la demande (PC uniquement)
-  const magneticBtn = document.getElementById("magneticBtn");
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  if (magneticBtn && !prefersReducedMotion) {
-    const magneticText = magneticBtn.querySelector(".btn-fab__text");
-    let currentX = 0;
-    let currentY = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let rafId = null;
-
-    function applyMagnet(x, y) {
-      magneticBtn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      if (magneticText) {
-        magneticText.style.transform = `translate3d(${(x * 0.25).toFixed(2)}px, ${(y * 0.25).toFixed(2)}px, 0)`;
-      }
-    }
-
-    function animateMagneticBtn() {
-      const ease = targetX === 0 && targetY === 0 ? 0.08 : 0.12;
-      currentX += (targetX - currentX) * ease;
-      currentY += (targetY - currentY) * ease;
-
-      const settled =
-        Math.abs(targetX - currentX) <= 0.05 &&
-        Math.abs(targetY - currentY) <= 0.05;
-      if (settled) {
-        currentX = targetX;
-        currentY = targetY;
-      }
-
-      applyMagnet(currentX, currentY);
-      rafId = settled ? null : requestAnimationFrame(animateMagneticBtn);
-    }
-
-    function setMagnetTarget(x, y) {
-      if (x === targetX && y === targetY) return;
-      targetX = x;
-      targetY = y;
-      if (rafId === null) rafId = requestAnimationFrame(animateMagneticBtn);
-    }
-
-    window.addEventListener(
-      "mousemove",
-      (e) => {
-        if (window.innerWidth < 1024) {
-          setMagnetTarget(0, 0);
-          return;
-        }
-
-        const rect = magneticBtn.getBoundingClientRect();
-        const margin = 32;
-        const isNear =
-          e.clientX >= rect.left - margin &&
-          e.clientX <= rect.right + margin &&
-          e.clientY >= rect.top - margin &&
-          e.clientY <= rect.bottom + margin;
-
-        if (!isNear) {
-          setMagnetTarget(0, 0);
-          return;
-        }
-
-        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
-        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.14;
-        setMagnetTarget(
-          Math.max(-8, Math.min(8, dx)),
-          Math.max(-5, Math.min(5, dy)),
-        );
-      },
-      { passive: true },
-    );
-
-    document.addEventListener("mouseleave", () => setMagnetTarget(0, 0));
-  }
-
-  // E2. Bouton flottant visible seulement quand il est utile
+  // D. Bouton flottant (téléphone / tablette) : visible dès l'arrivée,
+  //     masqué près de la section contact et du pied de page
   const fabWrapper = document.querySelector(".fab-wrapper");
   const fabHideZones = [
-    document.querySelector(".header-actions"),
     document.querySelector(".contact-section"),
     document.querySelector(".site-footer"),
   ].filter(Boolean);
@@ -1370,7 +1573,7 @@ document.addEventListener("DOMContentLoaded", () => {
     fabWrapper?.classList.remove("is-hidden");
   }
 
-  // F. Rotation aléatoire de la vidéo d'en-tête
+  // E. Rotation aléatoire de la vidéo d'en-tête
   const heroGif = document.getElementById("heroGif");
   if (heroGif) {
     const gifs = [

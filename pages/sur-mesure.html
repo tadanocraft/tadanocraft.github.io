@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modèles personnalisables — Tadano Craft | Semi-sur-mesure</title>
+    <meta
+      name="description"
+      content="Choisissez un modèle imprimé en 3D, vos couleurs, et Tadano Craft l'adapte à votre marque : chevalets, présentoirs et supports personnalisés à Charleroi."
+    />
+    <link rel="canonical" href="https://tadanocraft.com/pages/sur-mesure.html" />
+
+    <!-- Favicons -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="../media/images/identite/favicon.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="../media/images/identite/icone-iphone.png"
+    />
+
+    <!-- Open Graph -->
+    <meta
+      property="og:title"
+      content="Modèles personnalisables — Tadano Craft"
+    />
+    <meta
+      property="og:description"
+      content="Choisissez un modèle, vos couleurs : je l'adapte à votre marque."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://tadanocraft.com/pages/sur-mesure.html"
+    />
+    <meta
+      property="og:image"
+      content="https://tadanocraft.com/media/images/identite/partage-reseaux.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Tadano Craft — Design graphique et impression 3D sur mesure à Charleroi"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Données structurées : modèle personnalisable -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "Chevalet multifonction personnalisable",
+        "description": "Présentoir de comptoir imprimé en 3D, 130 × 150 mm, à plaque amovible et réversible : couleurs, design de plaque et coins arrondis au choix, personnalisé avec logo, texte, QR code ou puce NFC.",
+        "url": "https://tadanocraft.com/pages/sur-mesure.html#chevalet-multifonction",
+        "brand": { "@type": "Brand", "name": "Tadano Craft" },
+        "material": "PLA",
+        "offers": {
+          "@type": "Offer",
+          "price": "30.00",
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/MadeToOrder",
+          "seller": { "@id": "https://tadanocraft.com/#business" }
+        }
+      }
+    </script>
+
+    <!-- Chargement anticipé : police et serveur du viewer 3D -->
+    <link
+      rel="preload"
+      href="../media/fonts/Satoshi_woff2/Satoshi-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preconnect" href="https://ajax.googleapis.com" />
+
+    <!-- Visionneuse 3D Google -->
+    <script
+      type="module"
+      src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.1.1/model-viewer.min.js"
+    ></script>
+
+    <link rel="stylesheet" href="../css/style.css" />
+  </head>
+  <body class="page-wrapper has-top-nav">
+    <tadano-header></tadano-header>
+
+    <div class="linktree-shell">
+      <header class="shop-header animate-slide-up" style="--delay: 80ms">
+        <span class="shop-eyebrow">Semi-sur-mesure • Charleroi</span>
+        <h1 class="shop-title">Modèles personnalisables</h1>
+        <p class="shop-subtitle">
+          Choisissez un modèle et vos couleurs : je l'adapte ensuite à votre
+          marque (logo, texte, QR code ou puce NFC).
+        </p>
+        <ol class="config-steps" aria-label="Comment ça marche">
+          <li><span>1</span>Choisissez un modèle</li>
+          <li><span>2</span>Testez vos couleurs</li>
+          <li><span>3</span>Je crée votre design</li>
+        </ol>
+      </header>
+
+      <main class="main-container">
+        <!-- Liste des modèles (remplie par js/sur-mesure.js) -->
+        <section
+          class="section-block animate-slide-up"
+          style="--delay: 140ms"
+          aria-labelledby="titleModeles"
+        >
+          <h2 id="titleModeles" class="section-title">Les modèles</h2>
+          <div id="configPicker" class="config-picker"></div>
+        </section>
+
+        <!-- Configurateur -->
+        <section
+          id="configurateur"
+          class="section-block config-layout animate-slide-up"
+          style="--delay: 200ms"
+          aria-labelledby="configName"
+        >
+          <div class="viewer-card config-viewer" id="configViewerCard">
+            <div class="viewer-header-bar">
+              <span class="viewer-model-pill" id="configFacePill"
+                >Face avant</span
+              >
+            </div>
+
+            <!-- Bouclier de défilement mobile -->
+            <div
+              id="configScrollGuard"
+              class="viewer-scroll-guard"
+              role="button"
+              tabindex="-1"
+              aria-label="Touchez pour manipuler le modèle 3D"
+            ></div>
+
+            <model-viewer
+              id="configViewer"
+              camera-orbit="60deg 75deg 108%"
+              max-camera-orbit="auto 90deg 160%"
+              camera-controls
+              disable-pan
+              disable-zoom
+              interaction-prompt="none"
+              tone-mapping="commerce"
+              shadow-intensity="0.8"
+              shadow-softness="0.8"
+              environment-image="neutral"
+              exposure="0.9"
+              class="viewer-card__canvas"
+            ></model-viewer>
+
+            <div class="viewer-bottom-bar">
+              <button
+                type="button"
+                id="configFlipBtn"
+                class="viewer-flip"
+                data-flip-plaque
+                hidden
+              >
+                Retourner la plaque
+              </button>
+              <button
+                type="button"
+                id="configHintBtn"
+                class="viewer-hint"
+                aria-pressed="false"
+              >
+                <span id="configHintText">Tournez à 360°</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-panel">
+            <div class="config-panel__head">
+              <h2 id="configName" class="config-panel__title"></h2>
+              <p id="configPrice" class="config-panel__price"></p>
+            </div>
+            <p id="configDescription" class="config-panel__text"></p>
+            <ul id="configDetails" class="config-details"></ul>
+
+            <div id="configParts" class="config-parts"></div>
+
+            <!-- Sur ordinateur : bouton sous les couleurs (sur mobile : dans la carte 3D) -->
+            <button
+              type="button"
+              class="btn-hero btn-hero--ghost config-flip"
+              data-flip-plaque
+              hidden
+            >
+              Retourner la plaque
+            </button>
+
+            <p id="configRecap" class="config-recap" aria-live="polite"></p>
+
+            <button type="button" id="configRequestBtn" class="btn-hero">
+              Demander ce modèle
+            </button>
+            <p class="config-note">
+              Gratuit et sans engagement : je vous envoie une proposition avec
+              votre logo avant toute fabrication.
+            </p>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <!-- Pied de page : identique sur toutes les pages -->
+          <nav aria-label="Pied de page" class="site-footer__links">
+            <a href="../index.html">Le Studio</a>
+            <a href="sur-mesure.html">Modèles personnalisables</a>
+            <a href="boutique.html">La Boutique</a>
+            <a href="mentions-legales.html">Mentions légales &amp; CGV</a>
+            <a
+              href="https://www.instagram.com/tadanocraft/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Instagram</a
+            >
+          </nav>
+        </footer>
+      </main>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/sur-mesure.js"></script>
+  </body>
+</html>

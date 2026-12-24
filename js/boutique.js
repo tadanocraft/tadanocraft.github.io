@@ -545,7 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (shopEmpty) {
       if (allProducts.length === 0) {
         shopEmpty.textContent =
-          "Le catalogue est en cours de préparation. Revenez très vite ou contactez le studio pour une création sur mesure.";
+          "Le catalogue est en cours de préparation. Revenez très vite, ou contactez-moi pour une création sur mesure.";
         shopEmpty.hidden = false;
       } else if (filtered.length === 0) {
         shopEmpty.textContent =
@@ -768,7 +768,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 onlinePayLink.hidden = false;
               }
             } else {
-              successDetail.textContent = `Référence ${orderRef}. Nous lançons la fabrication ! Vous réglerez lors de la livraison (espèces, carte NFC, PayPal ou Lydia).`;
+              successDetail.textContent = `Référence ${orderRef}. Je lance la fabrication ! Vous réglerez lors de la livraison (espèces, carte NFC, PayPal ou Lydia).`;
               if (onlinePayLink) onlinePayLink.hidden = true;
             }
           }
