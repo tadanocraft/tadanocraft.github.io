@@ -59,7 +59,7 @@
         "material": "PLA",
         "offers": {
           "@type": "Offer",
-          "price": "30.00",
+          "price": "35.00",
           "priceCurrency": "EUR",
           "availability": "https://schema.org/MadeToOrder",
           "seller": { "@id": "https://tadanocraft.com/#business" }
@@ -106,7 +106,8 @@
       <main class="main-container">
         <!-- Liste des modèles (remplie par js/sur-mesure.js) -->
         <section
-          class="section-block animate-slide-up"
+          id="configModeles"
+          class="section-block is-single animate-slide-up"
           style="--delay: 140ms"
           aria-labelledby="titleModeles"
         >
@@ -128,20 +129,12 @@
               >
             </div>
 
-            <!-- Bouclier de défilement mobile -->
-            <div
-              id="configScrollGuard"
-              class="viewer-scroll-guard"
-              role="button"
-              tabindex="-1"
-              aria-label="Touchez pour manipuler le modèle 3D"
-            ></div>
-
             <model-viewer
               id="configViewer"
               camera-orbit="60deg 75deg 108%"
               max-camera-orbit="auto 90deg 160%"
               camera-controls
+              touch-action="pan-y"
               disable-pan
               disable-zoom
               interaction-prompt="none"
@@ -151,9 +144,24 @@
               environment-image="neutral"
               exposure="0.9"
               class="viewer-card__canvas"
-            ></model-viewer>
+            >
+              <!-- Affichée tout de suite, en attendant le modèle 3D -->
+              <img
+                id="configAffiche"
+                slot="poster"
+                class="viewer-card__poster"
+                src="../media/images/modeles/chevalet-multifonction.webp"
+                width="480"
+                height="480"
+                alt=""
+              />
+            </model-viewer>
 
             <div class="viewer-bottom-bar">
+              <!-- Doigt sur le côté = tourner, vers le haut / bas = défiler -->
+              <p id="configHint" class="viewer-hint">
+                <span id="configHintText">Tournez à 360°</span>
+              </p>
               <button
                 type="button"
                 id="configFlipBtn"
@@ -161,15 +169,7 @@
                 data-flip-plaque
                 hidden
               >
-                Retourner la plaque
-              </button>
-              <button
-                type="button"
-                id="configHintBtn"
-                class="viewer-hint"
-                aria-pressed="false"
-              >
-                <span id="configHintText">Tournez à 360°</span>
+                Voir l'arrière
               </button>
             </div>
           </div>
@@ -179,9 +179,6 @@
               <h2 id="configName" class="config-panel__title"></h2>
               <p id="configPrice" class="config-panel__price"></p>
             </div>
-            <p id="configDescription" class="config-panel__text"></p>
-            <ul id="configDetails" class="config-details"></ul>
-
             <div id="configParts" class="config-parts"></div>
 
             <!-- Sur ordinateur : bouton sous les couleurs (sur mobile : dans la carte 3D) -->
@@ -203,6 +200,12 @@
               Gratuit et sans engagement : je vous envoie une proposition avec
               votre logo avant toute fabrication.
             </p>
+          </div>
+
+          <!-- Description : sous le modèle et les couleurs -->
+          <div class="config-about">
+            <p id="configDescription" class="config-panel__text"></p>
+            <ul id="configDetails" class="config-details"></ul>
           </div>
         </section>
 

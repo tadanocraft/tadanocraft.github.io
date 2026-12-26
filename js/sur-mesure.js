@@ -26,7 +26,7 @@ const CATALOGUE_SUR_MESURE = [
   {
     id: "chevalet-multifonction",
     nom: "Chevalet multifonction",
-    prixDepart: 30,
+    prixDepart: 35,
     description:
       "Présentoir de comptoir à plaque amovible : la plaque se glisse dans son encoche et se retourne pour afficher l'une ou l'autre face (avis Google, menu, promo du moment…). Tout s'adapte à votre marque : couleurs, design de la plaque, coins arrondis, logo, QR code ou puce NFC.",
     details: [
@@ -37,6 +37,8 @@ const CATALOGUE_SUR_MESURE = [
       "Imprimé en 3D (PLA)",
     ],
     modele: "../media/3d/chevalet-multifonction.glb",
+    // Image affichée pendant le chargement du modèle 3D (fond transparent)
+    affiche: "../media/images/modeles/chevalet-multifonction.webp",
     contact: "plv",
     // Onglets de couleurs : le premier est ouvert d'office,
     // « note » (facultative) s'affiche sous les pastilles
@@ -50,27 +52,29 @@ const CATALOGUE_SUR_MESURE = [
     ],
     // Chaque pièce colorable : matières du fichier GLB concernées
     // face : la plaque se retourne pour montrer la pièce modifiée
+    // court : nom sur téléphone (un bouton par pièce)
     // sur : pièces placées derrière (avertissement si la couleur est la même)
     pieces: [
       { id: "base", groupe: "support", label: "Base", materiaux: ["Base", "Emboitement"], defaut: "noir" },
       { id: "avant", groupe: "support", label: "Plaque avant", materiaux: ["Plaque AV"], defaut: "noir", face: "avant" },
       { id: "arriere", groupe: "support", label: "Plaque arrière", materiaux: ["Plaque AR"], defaut: "noir", face: "arriere" },
-      { id: "blocs", groupe: "design", label: "Blocs de couleur", materiaux: ["Fond rouge AV", "Fond rouge AR"], defaut: "bordeaux" },
+      { id: "blocs", groupe: "design", label: "Blocs de couleur", court: "Blocs", materiaux: ["Fond rouge AV", "Fond rouge AR"], defaut: "bordeaux" },
       {
         id: "textes",
         groupe: "design",
         label: "Textes et cadre",
+        court: "Textes",
         materiaux: ["Texte blanc AV", "Texte blanc AR", "Cadre AV", "Cadre AR"],
         defaut: "blanc",
         sur: ["avant", "arriere", "blocs"],
       },
-      { id: "icones", groupe: "design", label: "Icônes (face arrière)", recap: "Icônes", materiaux: ["Icones jaunes AR"], defaut: "jaune", face: "arriere", sur: ["arriere"] },
+      { id: "icones", groupe: "design", label: "Icônes (face arrière)", court: "Icônes", recap: "Icônes", materiaux: ["Icones jaunes AR"], defaut: "jaune", face: "arriere", sur: ["arriere"] },
     ],
     couleurs: Object.keys(COULEURS_SUR_MESURE),
     // Animations du GLB pour retourner la plaque
     retourner: { versArriere: "Retourner", versAvant: "Remettre" },
     // Cadrage : proche au repos, plus large pendant l'animation (plaque soulevée)
-    camera: { repos: 108, animation: 145, hausse: 0.03 },
+    camera: { repos: 108, reposMobile: 94, animation: 145, hausse: 0.03 },
     // vignette: "../media/images/...webp", // facultatif : sinon aperçu 3D
   },
 ];
@@ -82,7 +86,6 @@ function formatPrix(prix) {
 function initSurMesure() {
   const picker = document.getElementById("configPicker");
   const viewer = document.getElementById("configViewer");
-  const viewerCard = document.getElementById("configViewerCard");
   if (!picker || !viewer || CATALOGUE_SUR_MESURE.length === 0) return;
 
   const els = {
@@ -99,9 +102,20 @@ function initSurMesure() {
 
   let modele = null;
   let choix = {}; // id de pièce -> clé de couleur
-  let groupeActif = null; // onglet de couleurs affiché
+  let groupeActif = null; // onglet de couleurs affiché (ordinateur)
+  let pieceActive = null; // pièce choisie (téléphone et tablette)
+  let faceVoulue = null; // face à montrer dès que l'animation est finie
   let faceArriere = false;
   let enAnimation = false;
+
+  // Téléphone et tablette : une pièce à la fois, tout tient sur un écran
+  const petitEcran = window.matchMedia("(max-width: 63.99em)");
+
+  // Un seul modèle : la liste n'apprend rien, elle est masquée
+  // (elle revient d'elle-même dès le deuxième modèle du catalogue)
+  document
+    .getElementById("configModeles")
+    ?.classList.toggle("is-single", CATALOGUE_SUR_MESURE.length === 1);
 
   /* --- Liste des modèles --- */
   picker.innerHTML = CATALOGUE_SUR_MESURE.map(
@@ -181,9 +195,14 @@ function initSurMesure() {
   }
 
   function renderPieces() {
+    const mobile = petitEcran.matches;
     const groupes = modele.groupes || [];
-    const groupe = groupes.find((g) => g.id === groupeActif);
-    const onglets = groupes.length
+    const groupe = mobile
+      ? null
+      : groupes.find((g) => g.id === groupeActif);
+    const onglets = mobile
+      ? ongletsPieces()
+      : groupes.length
       ? `<div class="config-tabs" role="group" aria-label="Couleurs à modifier">
           ${groupes
             .map(
@@ -197,7 +216,9 @@ function initSurMesure() {
         </div>`
       : "";
     const pieces = modele.pieces
-      .filter((p) => !groupe || p.groupe === groupe.id)
+      .filter((p) =>
+        mobile ? p.id === pieceActive : !groupe || p.groupe === groupe.id,
+      )
       .map(
         (piece) => `
         <fieldset class="config-part">
@@ -220,11 +241,36 @@ function initSurMesure() {
         </fieldset>`,
       )
       .join("");
-    const note = groupe?.note
-      ? `<p class="config-parts__note">${groupe.note}</p>`
+    const texteNote = (groupe || (mobile && groupes.find((g) => g.note)))?.note;
+    const note = texteNote
+      ? `<p class="config-parts__note">${texteNote}</p>`
       : "";
     els.parts.innerHTML = onglets + pieces + note;
   }
+
+  // Petit écran : un bouton par pièce, celles du premier groupe d'abord
+  function ongletsPieces() {
+    const ordre = (modele.groupes || []).map((g) => g.id);
+    const pieces = [...modele.pieces].sort(
+      (a, b) => ordre.indexOf(a.groupe) - ordre.indexOf(b.groupe),
+    );
+    return `<div class="config-chips" role="group" aria-label="Élément à colorer">
+      ${pieces
+        .map(
+          (p) => `<button type="button" class="config-chip${p.id === pieceActive ? " is-selected" : ""}"
+            data-choix-piece="${p.id}" aria-pressed="${p.id === pieceActive}">
+            <i style="--swatch:${COULEURS_SUR_MESURE[choix[p.id]].hex}" aria-hidden="true"></i>
+            ${p.court || p.label}
+          </button>`,
+        )
+        .join("")}
+    </div>`;
+  }
+
+  petitEcran.addEventListener("change", () => {
+    renderPieces();
+    majFace();
+  });
 
   // Aperçu des couleurs choisies, dans chaque onglet
   function pastillesGroupe(id) {
@@ -240,6 +286,16 @@ function initSurMesure() {
       groupeActif = onglet.dataset.groupe;
       renderPieces();
       els.parts.querySelector(`[data-groupe="${groupeActif}"]`)?.focus();
+      return;
+    }
+    const puce = e.target.closest("[data-choix-piece]");
+    if (puce) {
+      pieceActive = puce.dataset.choixPiece;
+      renderPieces();
+      els.parts
+        .querySelector(`[data-choix-piece="${pieceActive}"]`)
+        ?.focus({ preventScroll: true });
+      montrerFace(modele.pieces.find((p) => p.id === pieceActive).face);
       return;
     }
     const btn = e.target.closest("[data-couleur]");
@@ -260,31 +316,52 @@ function initSurMesure() {
       `[data-groupe="${def.groupe}"] .config-tab__dots`,
     );
     if (points) points.innerHTML = pastillesGroupe(def.groupe);
+    els.parts
+      .querySelector(`[data-choix-piece="${piece}"] i`)
+      ?.style.setProperty("--swatch", COULEURS_SUR_MESURE[couleur].hex);
     appliquerCouleurs();
     majRecap();
-    // Pièce visible sur une seule face : on la montre
-    if (def.face && (def.face === "arriere") !== faceArriere) retourner();
+    montrerFace(def.face);
   });
 
   /* --- Retourner la plaque (animation du GLB) --- */
   function majFace() {
     els.facePill.textContent = faceArriere ? "Face arrière" : "Face avant";
     els.flipBtns.forEach((b) => {
+      // Bouton court dans la carte 3D (petit écran), complet sur ordinateur
+      const court = b.classList.contains("viewer-flip");
       b.textContent = faceArriere
-        ? "Remettre la face avant"
-        : "Retourner la plaque";
+        ? court
+          ? "Voir l'avant"
+          : "Remettre la face avant"
+        : court
+          ? "Voir l'arrière"
+          : "Retourner la plaque";
     });
+  }
+
+  // Pièce visible sur une seule face : la plaque se retourne pour la montrer
+  // (après l'animation en cours s'il y en a une)
+  function montrerFace(face) {
+    faceVoulue = face || null;
+    if (face && (face === "arriere") !== faceArriere) retourner();
   }
 
   let securite = null;
   let cibleRepos = null;
+
+  // Petit écran : modèle un peu plus proche
+  function distanceRepos() {
+    const cam = modele.camera || {};
+    return (petitEcran.matches && cam.reposMobile) || cam.repos || 105;
+  }
 
   // Garde l'angle choisi par le visiteur, ne change que la distance
   function cadrer(enMouvement) {
     const cam = modele?.camera;
     if (!cam) return;
     const o = viewer.getCameraOrbit();
-    const rayon = enMouvement ? cam.animation : cam.repos;
+    const rayon = enMouvement ? cam.animation : distanceRepos();
     viewer.cameraOrbit = `${o.theta}rad ${o.phi}rad ${rayon}%`;
     if (enMouvement) {
       const t = viewer.getCameraTarget();
@@ -304,6 +381,7 @@ function initSurMesure() {
     cadrer(false);
     els.flipBtns.forEach((b) => (b.disabled = false));
     majFace();
+    montrerFace(faceVoulue);
   }
 
   // Pose au repos = 1re image de l'animation suivante (face avant ou arrière)
@@ -326,7 +404,12 @@ function initSurMesure() {
     securite = setTimeout(finAnimation, (viewer.duration || 2.3) * 1000 + 1500);
   }
 
-  els.flipBtns.forEach((b) => b.addEventListener("click", retourner));
+  els.flipBtns.forEach((b) =>
+    b.addEventListener("click", () => {
+      faceVoulue = null;
+      retourner();
+    }),
+  );
 
   viewer.addEventListener("finished", finAnimation);
 
@@ -345,6 +428,10 @@ function initSurMesure() {
       CATALOGUE_SUR_MESURE.find((m) => m.id === id) || CATALOGUE_SUR_MESURE[0];
     choix = Object.fromEntries(modele.pieces.map((p) => [p.id, p.defaut]));
     groupeActif = modele.groupes?.[0].id || null;
+    pieceActive = (
+      modele.pieces.find((p) => p.groupe === groupeActif) || modele.pieces[0]
+    ).id;
+    faceVoulue = null;
     faceArriere = false;
     enAnimation = false;
 
@@ -364,8 +451,13 @@ function initSurMesure() {
     els.facePill.hidden = !modele.retourner;
     cibleRepos = null;
     viewer.cameraTarget = "auto auto auto";
-    viewer.cameraOrbit = `60deg 75deg ${modele.camera?.repos || 105}%`;
+    viewer.cameraOrbit = `60deg 75deg ${distanceRepos()}%`;
     viewer.alt = `Modèle 3D personnalisable : ${modele.nom}`;
+    const affiche = document.getElementById("configAffiche");
+    if (affiche) {
+      affiche.hidden = !modele.affiche;
+      if (modele.affiche) affiche.src = modele.affiche;
+    }
     viewer.src = modele.modele;
 
     renderPieces();
@@ -383,36 +475,21 @@ function initSurMesure() {
         .join(", ")}.\n\nMon texte / logo / lien à intégrer : `;
     try {
       sessionStorage.setItem("tadanoDevisMessage", message);
+      sessionStorage.setItem("tadanoDevisModele", modele.nom);
     } catch (err) {
       /* stockage indisponible : le formulaire s'ouvrira sans le message */
     }
     window.location.href = `../index.html#devis-${modele.contact}`;
   });
 
-  /* --- Bouclier tactile : le viewer ne bloque pas le défilement mobile --- */
-  const scrollGuard = document.getElementById("configScrollGuard");
-  const hintBtn = document.getElementById("configHintBtn");
+  /* --- Rotation au doigt : l'indication disparaît une fois comprise --- */
+  const hint = document.getElementById("configHint");
   const hintText = document.getElementById("configHintText");
-  const touchMedia = window.matchMedia("(hover: none), (pointer: coarse)");
-
-  function set3DInteractive(active) {
-    const isTouch = touchMedia.matches;
-    viewerCard.classList.toggle("is-3d-active", isTouch && active);
-    hintBtn?.setAttribute("aria-pressed", String(isTouch && active));
-    if (hintText) {
-      hintText.textContent = !isTouch
-        ? "Tournez à 360°"
-        : active
-          ? "Arrêter de tourner"
-          : "Tourner à 360°";
-    }
+  if (hintText && window.matchMedia("(pointer: coarse)").matches) {
+    hintText.textContent = "↔ Glissez pour tourner";
   }
-
-  set3DInteractive(false);
-  scrollGuard?.addEventListener("click", () => set3DInteractive(true));
-  hintBtn?.addEventListener("click", () => {
-    if (!touchMedia.matches) return;
-    set3DInteractive(!viewerCard.classList.contains("is-3d-active"));
+  viewer.addEventListener("camera-change", (e) => {
+    if (e.detail.source === "user-interaction") hint?.classList.add("is-done");
   });
 
   // Modèle demandé dans l'adresse (#chevalet-multifonction) ou premier modèle

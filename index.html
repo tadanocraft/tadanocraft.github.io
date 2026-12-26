@@ -200,8 +200,8 @@
           <div class="header-text">
             <p class="header-eyebrow">Studio de design &amp; atelier 3D</p>
             <h1 class="header-tagline">
-              <span class="header-tagline__accent">Design</span> graphique &amp;
-              impression&nbsp;<span class="header-tagline__accent">3D</span>
+              Design graphique &amp;
+              impression&nbsp;3D
               sur&nbsp;mesure, à&nbsp;Charleroi
             </h1>
             <ul class="header-pills" aria-label="Les engagements de l'atelier">
@@ -345,12 +345,16 @@
           <section
             class="section-block viewer-section animate-slide-up"
             style="--delay: 300ms"
+            aria-labelledby="titleViewer"
           >
-            <h2 class="section-title mobile-section-heading">Réalisations en 3D</h2>
-            <div class="viewer-card" id="viewerCard">
-              <!-- Barre supérieure : titre du modèle et compteur -->
+            <h2 id="titleViewer" class="section-title mobile-section-heading">
+              Modèles personnalisables
+            </h2>
+            <!-- is-single : flèches, points et compteur masqués (retiré par js/main.js dès 2 modèles) -->
+            <div class="viewer-card is-single" id="viewerCard">
+              <!-- Barre supérieure : étiquette et compteur -->
               <div class="viewer-header-bar">
-                <span class="viewer-model-pill" id="viewerModelTitle"></span>
+                <span class="viewer-model-pill">À personnaliser</span>
                 <span
                   class="viewer-counter-pill"
                   id="viewerCounter"
@@ -415,8 +419,9 @@
               <!-- Visionneuse 3D unique -->
               <model-viewer
                 id="studioModelViewer"
+                data-chevalet-vitrine
                 loading="lazy"
-                camera-orbit="35deg 65deg 130%"
+                camera-orbit="55deg 75deg 115%"
                 max-camera-orbit="auto 90deg 160%"
                 auto-rotate
                 auto-rotate-delay="2500"
@@ -429,9 +434,20 @@
                 shadow-intensity="0.7"
                 shadow-softness="0.8"
                 environment-image="neutral"
-                exposure="0.8"
+                exposure="0.9"
                 class="viewer-card__canvas"
               >
+                <!-- Affichée tout de suite, en attendant le modèle 3D -->
+                <img
+                  slot="poster"
+                  id="viewerPoster"
+                  class="viewer-card__poster"
+                  src="media/images/modeles/chevalet-multifonction.webp"
+                  width="480"
+                  height="480"
+                  loading="lazy"
+                  alt=""
+                />
               </model-viewer>
 
               <!-- Barre inférieure : points de navigation + bouton activation/verrouillage 3D -->
@@ -442,34 +458,58 @@
                   role="group"
                   aria-label="Choisir un modèle 3D"
                 ></div>
-                <button
-                  type="button"
-                  id="viewerHintBtn"
-                  class="viewer-hint"
-                  aria-pressed="false"
-                >
-                  <svg
-                    class="icon-sm text-brand animate-bounce"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
+                <div class="viewer-actions">
+                  <button
+                    type="button"
+                    id="viewerHintBtn"
+                    class="viewer-hint"
+                    aria-pressed="false"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
-                    ></path>
-                  </svg>
-                  <span id="viewerHintText">Tournez à 360°</span>
-                </button>
+                    <svg
+                      class="icon-sm text-brand animate-bounce"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
+                      ></path>
+                    </svg>
+                    <span id="viewerHintText">Tournez à 360°</span>
+                  </button>
+                  <!-- Affiché si le modèle a une animation « retourner » (MODELS_3D) -->
+                  <button
+                    type="button"
+                    id="viewerTurnBtn"
+                    class="viewer-hint viewer-turn"
+                    hidden
+                  >
+                    Retourner la plaque
+                  </button>
+                </div>
               </div>
             </div>
-            <button type="button" id="viewerSimilarBtn" class="viewer-cta">
-              Un projet comme celui-ci ?
-              <strong>Demander un devis</strong>
-            </button>
+            <!-- Nom, prix et lien du modèle affiché (MODELS_3D dans js/main.js) -->
+            <div class="viewer-offer">
+              <div class="viewer-offer__text">
+                <h3 id="viewerModelTitle" class="viewer-offer__name">
+                  Chevalet multifonction
+                </h3>
+                <span id="viewerModelPrice" class="viewer-offer__price"
+                  >À partir de 35 €</span
+                >
+              </div>
+              <a
+                id="viewerModelLink"
+                href="pages/sur-mesure.html#chevalet-multifonction"
+                class="btn-hero viewer-offer__cta"
+                >Choisir mes couleurs</a
+              >
+            </div>
           </section>
 
           <!-- Aperçu des réalisations (rempli par js/main.js : featured: true) -->
@@ -494,10 +534,10 @@
             <div id="workPreview" class="work-grid"></div>
           </section>
 
-          <!-- Produit phare semi-sur-mesure : lien vers pages/sur-mesure.html -->
+          <!-- Téléphone seulement : ailleurs, le chevalet est dans le bloc 3D du haut (#viewerCard) -->
           <section
             id="personnalisables"
-            class="section-block custom-section animate-slide-up"
+            class="section-block custom-section phone-only animate-slide-up"
             style="--delay: 380ms"
             aria-labelledby="titleCustom"
           >
@@ -509,39 +549,68 @@
                 >Tout voir →</a
               >
             </div>
-            <a
-              href="pages/sur-mesure.html#chevalet-multifonction"
-              class="custom-card tilt-effect"
-            >
-              <model-viewer
-                id="customTeaserViewer"
-                data-chevalet-vitrine
-                class="custom-card__viewer"
-                src="media/3d/chevalet-multifonction.glb"
-                alt="Chevalet multifonction personnalisable"
-                loading="lazy"
-                camera-orbit="55deg 75deg 105%"
-                auto-rotate
-                rotation-per-second="14deg"
-                interaction-prompt="none"
-                tone-mapping="commerce"
-                shadow-intensity="0.7"
-                environment-image="neutral"
-                exposure="0.9"
-                tabindex="-1"
-                aria-hidden="true"
-              ></model-viewer>
-              <div class="custom-card__body">
-                <span class="custom-card__tag">Nouveau</span>
-                <h3 class="custom-card__title">Chevalet multifonction</h3>
-                <p class="custom-card__text">
-                  Plaque réversible à vos couleurs et à votre design (coins
-                  arrondis, logo), avec QR code ou puce NFC en option.
-                </p>
-                <span class="custom-card__price">À partir de 30 €</span>
-                <span class="custom-card__cta">Personnaliser →</span>
-              </div>
-            </a>
+            <div class="custom-card-wrap">
+              <a
+                href="pages/sur-mesure.html#chevalet-multifonction"
+                class="custom-card tilt-effect"
+              >
+                <model-viewer
+                  id="customTeaserViewer"
+                  data-chevalet-vitrine
+                  class="custom-card__viewer"
+                  src="media/3d/chevalet-multifonction.glb"
+                  alt="Chevalet multifonction personnalisable"
+                  loading="lazy"
+                  camera-orbit="55deg 75deg 105%"
+                  max-camera-orbit="auto 90deg 160%"
+                  auto-rotate
+                  rotation-per-second="14deg"
+                  interaction-prompt="none"
+                  tone-mapping="commerce"
+                  shadow-intensity="0.7"
+                  environment-image="neutral"
+                  exposure="0.9"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <!-- Affichée tout de suite, en attendant le modèle 3D -->
+                  <img
+                    slot="poster"
+                    class="viewer-card__poster"
+                    src="media/images/modeles/chevalet-multifonction.webp"
+                    width="480"
+                    height="480"
+                    loading="lazy"
+                    alt=""
+                  />
+                </model-viewer>
+                <div class="custom-card__body">
+                  <span class="custom-card__tag">Nouveau</span>
+                  <h3 class="custom-card__title">Chevalet multifonction</h3>
+                  <p class="custom-card__text phone-only">
+                    Choisissez vos couleurs, je crée votre design.
+                  </p>
+                  <p class="custom-card__text phone-hidden">
+                    Plaque réversible à vos couleurs et à votre design (coins
+                    arrondis, logo), avec QR code ou puce NFC en option.
+                  </p>
+                  <span class="custom-card__price">À partir de 35 €</span>
+                  <span class="custom-card__cta">
+                    <span class="phone-hidden">Personnaliser →</span>
+                    <span class="phone-only">Choisir mes couleurs →</span>
+                  </span>
+                </div>
+              </a>
+              <!-- Hors du lien : retourne la plaque sans changer de page -->
+              <button
+                type="button"
+                id="customTurnBtn"
+                class="viewer-hint viewer-turn custom-card__turn"
+                hidden
+              >
+                Retourner la plaque
+              </button>
+            </div>
           </section>
 
           <!-- Section Contact et Infos -->
@@ -1389,16 +1458,28 @@
           class="lightbox__img"
           alt="Aperçu agrandi"
         />
+        <!-- Modèle 3D à la place de la photo (créé par js/main.js à la demande) -->
+        <div id="lightbox3d" class="lightbox__3d" hidden></div>
         <p id="lightbox-caption" class="lightbox__caption" hidden></p>
-        <button
-          type="button"
-          id="lightboxSimilarBtn"
-          class="btn-similar"
-          data-similar-open
-          hidden
-        >
-          Demander un projet similaire
-        </button>
+        <div class="lightbox__actions">
+          <button
+            type="button"
+            id="lightbox3dBtn"
+            class="btn-similar btn-similar--ghost"
+            hidden
+          >
+            Voir en 3D
+          </button>
+          <button
+            type="button"
+            id="lightboxSimilarBtn"
+            class="btn-similar"
+            data-similar-open
+            hidden
+          >
+            Demander un projet similaire
+          </button>
+        </div>
       </div>
     </div>
 

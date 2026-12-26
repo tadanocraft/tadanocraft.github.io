@@ -211,11 +211,6 @@ html.has-live-bg .page-wrapper::after {
   }
 }
 
-/* Accroche : « Design » et « 3D » dans le bordeaux clair de la marque */
-.header-tagline__accent {
-  color: var(--color-brand-hover);
-}
-
 /* Surtitre au-dessus de l'accroche (ordinateur uniquement) */
 .header-eyebrow {
   display: none;
@@ -1020,33 +1015,41 @@ select:focus-visible {
   letter-spacing: 0.05em;
 }
 
-.viewer-cta {
-  display: block;
-  width: 100%;
+/* Nom, prix et bouton du modèle affiché dans le bloc 3D */
+.viewer-offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
   margin-top: 0.75rem;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 0.9rem 0.85rem 1.2rem;
   border-radius: var(--radius-tile);
   background: var(--card-bg-gradient);
   border: 1px solid var(--color-border);
   box-shadow: var(--card-inner-shadow);
+}
+
+.viewer-offer__text {
+  min-width: 0;
+}
+
+.viewer-offer__name {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.viewer-offer__price {
   color: var(--color-text-muted);
-  font-family: inherit;
   font-size: 0.88rem;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
+  font-weight: 600;
 }
 
-.viewer-cta strong {
-  margin-left: 0.3rem;
+.viewer-offer__cta {
+  flex: none;
+  padding-inline: 1.2rem;
   white-space: nowrap;
-  color: var(--color-text);
-  text-decoration: underline;
-  text-decoration-color: var(--color-brand-hover);
-  text-underline-offset: 0.25em;
-}
-
-.viewer-cta:hover {
-  border-color: var(--color-border-strong);
 }
 
 .work-section {
@@ -1179,7 +1182,7 @@ select:focus-visible {
   gap: clamp(0.65rem, 2.2vw, 1.25rem);
 }
 
-@media (min-width: 48em) {
+@media (min-width: 64em) {
   .work-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1250,6 +1253,33 @@ select:focus-visible {
   font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
+}
+
+/* Tablette : deux par ligne, titre entier sous la photo */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .work-tile {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    background: var(--card-bg-gradient);
+  }
+
+  .work-tile img {
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .work-tile__caption {
+    position: relative; /* passe devant la photo zoomée au survol */
+    flex: 1;
+    padding: 0.85rem 1rem 1rem;
+    background: var(--color-surface-elevated);
+  }
+
+  .work-tile__title {
+    display: block;
+    font-size: 1rem;
+  }
 }
 
 .viewer-card {
@@ -1989,7 +2019,7 @@ select:focus-visible {
     flex-direction: column;
   }
 
-  /* Le viewer + son bouton « Demander un devis » prennent exactement
+  /* Le viewer + le nom, le prix et le bouton du modèle prennent exactement
      la hauteur de la grille Bento (alignés en bas) */
   .viewer-card {
     flex: 1 1 0;
@@ -2620,6 +2650,7 @@ select:focus-visible {
 
 textarea.form-control {
   resize: vertical;
+  color-scheme: dark; /* barre de défilement sombre */
   max-width: 100%;
 }
 
@@ -3070,6 +3101,81 @@ textarea.form-control {
   background: linear-gradient(180deg in oklch, #a63953 0%, #7f2b3f 100%);
 }
 
+.btn-similar--ghost {
+  background: #2a2a2f;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.btn-similar--ghost:hover {
+  background: #3a3a40;
+}
+
+.btn-similar[hidden] {
+  display: none;
+}
+
+.lightbox__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.6rem;
+}
+
+/* Réalisation en 3D, à la place de la photo */
+.lightbox__3d {
+  position: relative;
+  width: min(92vw, 52rem);
+  height: min(65vh, 40rem);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--color-border);
+  background:
+    radial-gradient(
+      ellipse 55% 45% at 50% 58%,
+      rgba(127, 43, 63, 0.3) 0%,
+      transparent 75%
+    ),
+    #161618;
+  overflow: hidden;
+}
+
+.lightbox__3d[hidden],
+.lightbox.is-3d .lightbox__img {
+  display: none;
+}
+
+.lightbox__3d model-viewer {
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+}
+
+.lightbox__3d-message {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Étiquette des réalisations à voir en 3D */
+.badge-3d {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 1;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999rem;
+  background-color: rgba(17, 17, 17, 0.88);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
 /* ==========================================================================
    11. ANIMATIONS & ACCESSIBILITÉ
    ========================================================================== */
@@ -3305,6 +3411,117 @@ textarea.form-control {
 }
 
 /* ==========================================================================
+   ACCUEIL SUR TÉLÉPHONE : une idée par écran
+   Accroche → cartes → réalisations à faire glisser → chevalet → contact
+   ========================================================================== */
+.phone-only {
+  display: none;
+}
+
+@media (max-width: 47.99em) {
+  .phone-only {
+    display: revert;
+  }
+
+  .phone-hidden {
+    display: none;
+  }
+
+  /* L'accroche d'abord : le logo est déjà dans le menu */
+  .site-header {
+    padding: 1.75rem 0.25rem 1.6rem;
+  }
+
+  .logo-header {
+    width: clamp(6.5rem, 30vw, 9rem);
+  }
+
+  .header-tagline {
+    max-width: none;
+    margin-top: 1.1rem;
+    font-size: clamp(1.6rem, 8.2vw, 2.7rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.85);
+  }
+
+  /* Photos de derrière plus claires et un peu plus sorties */
+  .card-stack__img--left,
+  .card-stack__img--right,
+  .card-stack__img--back {
+    opacity: 0.9;
+  }
+
+  /* Carrousel 3D masqué : le chevalet à personnaliser prend sa place */
+  .viewer-section {
+    display: none;
+  }
+
+  .studio-layout .section-title {
+    font-size: clamp(0.95rem, 4.3vw, 1.2rem);
+    letter-spacing: 0.03em;
+  }
+
+  /* Réalisations : bande à faire glisser, la photo suivante dépasse */
+  .work-grid {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: calc((100% - 100vw) / 2);
+    padding-inline: calc((100vw - 100%) / 2);
+    scroll-padding-inline: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .work-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .work-tile {
+    flex: 0 0 min(74vw, 19rem);
+    scroll-snap-align: start;
+  }
+
+  .work-tile__title {
+    font-size: 1rem;
+  }
+
+  /* Chevalet : modèle en grand et vrai bouton */
+  .custom-section .work-section__all {
+    display: none; /* la carte mène déjà à la page */
+  }
+
+  .custom-card__viewer {
+    margin-top: 2.75rem; /* place du bouton « Retourner la plaque » */
+    height: clamp(16rem, 74vw, 22rem);
+  }
+
+  .custom-card__body {
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.25rem 1.1rem 1.1rem;
+  }
+
+  .custom-card__tag {
+    display: none;
+  }
+
+  .custom-card__cta {
+    margin-top: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-radius: 999rem;
+    background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--color-text);
+    font-size: 0.95rem;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
    15. CARROUSEL DE MODÈLES 3D
    ========================================================================== */
 .viewer-card__canvas {
@@ -3351,6 +3568,13 @@ textarea.form-control {
   color: var(--color-text-muted);
   border-color: var(--color-border-strong);
   flex-shrink: 0;
+}
+
+/* Un seul modèle : rien à faire défiler */
+.viewer-card.is-single .viewer-arrow,
+.viewer-card.is-single .viewer-dots,
+.viewer-card.is-single .viewer-counter-pill {
+  display: none;
 }
 
 .viewer-arrow {
@@ -3466,7 +3690,13 @@ textarea.form-control {
     border-color 0.2s ease;
 }
 
-.viewer-card.is-3d-active .viewer-hint {
+.viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.viewer-card.is-3d-active .viewer-hint:not(.viewer-turn) {
   background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
   border-color: rgba(255, 255, 255, 0.22);
 }
@@ -3475,6 +3705,46 @@ textarea.form-control {
   .viewer-hint {
     pointer-events: none;
     cursor: default;
+  }
+}
+
+/* Vrai bouton, à côté de l'indication « Tournez à 360° » */
+.viewer-turn {
+  pointer-events: auto;
+  cursor: pointer;
+  background-color: #2a2a2f;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.viewer-turn:hover {
+  background-color: #7f2b3f;
+}
+
+/* Carte du chevalet (téléphone) : en haut à droite, sans couvrir le modèle */
+.custom-card-wrap {
+  position: relative;
+}
+
+.custom-card__turn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  min-height: 2.75rem;
+}
+
+.viewer-turn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.viewer-turn[hidden] {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .viewer-actions .viewer-hint {
+    min-height: 2.75rem;
   }
 }
 
@@ -3514,6 +3784,12 @@ textarea.form-control {
   color: var(--color-text);
   font-size: 0.75rem;
   font-weight: 800;
+}
+
+/* Un seul modèle au catalogue : ni liste, ni étapes « Choisissez un modèle » */
+#configModeles.is-single,
+.linktree-shell:has(#configModeles.is-single) .config-steps {
+  display: none;
 }
 
 .config-picker {
@@ -3591,6 +3867,17 @@ textarea.form-control {
   height: clamp(22rem, 52vh, 32rem);
 }
 
+.viewer-card__poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.viewer-card__poster[hidden] {
+  display: none;
+}
+
 .config-panel {
   display: flex;
   flex-direction: column;
@@ -3626,6 +3913,18 @@ textarea.form-control {
   border: 1px solid var(--color-border-strong);
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+/* Description et caractéristiques, sous le modèle et les couleurs */
+.config-about {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: var(--radius-card);
+  background: var(--card-bg-gradient);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--card-inner-shadow);
 }
 
 .config-panel__text {
@@ -3835,15 +4134,26 @@ textarea.form-control {
   text-align: center;
 }
 
-/* Téléphone et tablette : modèle épinglé en haut, couleurs juste dessous */
+/* Téléphone et tablette : tout l'essentiel sur un écran, comme une appli.
+   Nom + prix, modèle, pièce à colorer, couleurs, bouton toujours visible */
 @media (max-width: 63.99em) {
   .shop-header:has(.config-steps) {
-    padding-top: 1.5rem;
-    padding-bottom: 1rem;
+    padding: 0.7rem 0.25rem 0;
+    text-align: left;
   }
 
-  /* Comme les pastilles de l'accueil : masquées sur petit écran */
-  .config-steps {
+  .shop-header:has(.config-steps) .shop-title {
+    color: var(--color-text-subtle);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .shop-header:has(.config-steps) .shop-eyebrow,
+  .shop-header:has(.config-steps) .shop-subtitle,
+  .config-steps,
+  .config-viewer .viewer-header-bar,
+  .config-panel .config-flip {
     display: none;
   }
 
@@ -3852,81 +4162,192 @@ textarea.form-control {
     height: 3.5rem;
   }
 
-  .config-viewer {
-    position: sticky;
-    top: 4.1rem; /* juste sous la barre de navigation (3,6 rem) */
-    z-index: 30;
-    background-color: var(--color-surface-elevated); /* opaque : le texte ne transparaît pas */
-    height: clamp(17rem, 46vh, 25rem);
-    display: flex;
-    flex-direction: column;
-    box-shadow:
-      var(--card-inner-shadow),
-      0 0.75rem 1.5rem rgba(0, 0, 0, 0.55);
+  /* Le panneau s'efface : ses blocs se rangent autour du modèle */
+  .config-layout {
+    gap: 0.65rem;
+    animation: none; /* visible immédiatement */
+    opacity: 1;
   }
 
-  /* Le modèle occupe la place au-dessus des boutons : jamais recouvert,
-     quelle que soit sa forme */
+  .config-panel,
+  .config-about {
+    display: contents;
+  }
+
+  .config-panel__title {
+    font-size: clamp(0.85rem, 4.6vw, 1.5rem);
+    white-space: nowrap;
+  }
+
+  .config-panel__head { order: 1; }
+  .config-viewer { order: 2; }
+  .config-parts { order: 3; }
+  .config-recap { order: 4; }
+  .config-panel__text { order: 5; }
+  .config-details { order: 6; }
+  .config-note { order: 7; }
+  .config-panel .btn-hero { order: 8; }
+
+  .config-panel__head {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding-inline: 0.25rem;
+  }
+
+  .config-panel__price {
+    flex: none;
+    padding-inline: 0.65rem;
+    font-size: clamp(0.64rem, 3.2vw, 0.85rem);
+    white-space: nowrap;
+  }
+
+  /* Hauteur : ce qui reste une fois les couleurs et le bouton affichés */
+  .config-viewer {
+    display: flex;
+    flex-direction: column;
+    height: clamp(11rem, 100vh - 25.5rem, 32rem);
+    height: clamp(11rem, 100svh - 25.5rem, 32rem);
+  }
+
+  /* Indication et bouton sous le modèle : jamais recouvert */
   .config-viewer .viewer-card__canvas {
     flex: 1 1 0;
     min-height: 0;
     height: auto;
-    margin-top: 1.25rem; /* dégage l'étiquette « Face avant » */
+  }
+
+  /* Discret : le seul bouton bordeaux est « Demander ce modèle » */
+  .config-viewer .viewer-flip {
+    flex: none;
+    min-height: 2.75rem;
+    margin-left: auto;
+    padding: 0.4rem 1rem;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    font-size: 0.82rem;
   }
 
   .config-viewer .viewer-bottom-bar {
-    position: relative; /* au-dessus du bouclier tactile */
-    inset: auto;
+    position: static;
     transform: none;
     flex: none;
     flex-direction: row;
-    justify-content: center;
-    align-items: stretch;
-    padding: 0.5rem 0.75rem 0.75rem;
+    padding: 0 0.5rem 0.5rem 0.9rem;
   }
 
-  .config-viewer .viewer-flip,
   .config-viewer .viewer-hint {
-    flex: 1 1 0;
-    max-width: 14rem;
-    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    line-height: 1.25;
+    white-space: normal;
+    transition: opacity 0.3s ease;
+  }
+
+  .config-viewer .viewer-hint.is-done {
+    opacity: 0;
+  }
+
+  .config-parts {
+    gap: 0.65rem;
+  }
+
+  /* Un bouton par pièce, tous visibles */
+  .config-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .config-chip {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 0.4rem 0.6rem;
-    font-size: 0.8rem;
-    line-height: 1.2;
-    white-space: normal; /* très petit écran : le texte passe sur 2 lignes */
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.25rem;
+    border-radius: 0.8rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: 0.77rem;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
   }
 
-  .config-panel {
-    gap: 0.85rem;
+  .config-chip.is-selected {
+    background-color: rgba(127, 43, 63, 0.45);
+    border-color: var(--color-brand-hover);
+    color: var(--color-text);
   }
 
-  /* Ordre : titre + prix, couleurs, récap, bouton, puis description */
-  .config-panel__head { order: 1; }
-  .config-parts { order: 2; }
-  .config-recap { order: 3; }
-  .config-panel .btn-hero { order: 4; }
-  .config-note { order: 5; }
-  .config-panel__text { order: 6; }
-  .config-details { order: 7; }
+  .config-chip i {
+    flex: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 999rem;
+    background-color: var(--swatch);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+
+  /* Nom de la pièce : déjà sur le bouton choisi (gardé pour les lecteurs d'écran) */
+  .config-part .form-step__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .config-part {
+    position: relative;
+  }
+
+  /* Les 12 couleurs d'un coup : deux rangées de six (une seule sur tablette) */
+  .config-swatches {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+    justify-items: center;
+    overflow: visible;
+    margin: 0;
+    padding: 0.15rem 0;
+  }
 
   .config-swatch {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.6rem;
+    height: 2.6rem;
   }
 
-  /* Défilement au doigt : pas de barre visible */
+  /* Bouton principal : collé en bas de l'écran tant qu'on est dans la page */
+  .config-panel .btn-hero {
+    position: sticky;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    min-height: 3.1rem;
+    box-shadow:
+      0 0.6rem 1.6rem rgba(0, 0, 0, 0.7),
+      0 0 0 0.35rem rgba(7, 8, 13, 0.55);
+  }
+
+  .config-note {
+    margin: 0;
+  }
+}
+
+@media (min-width: 40em) and (max-width: 63.99em) {
+  .config-chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
   .config-swatches {
-    scrollbar-width: none;
-  }
-
-  .config-swatches::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Bouton « Retourner » : dans la carte 3D sur petit écran */
-  .config-panel .config-flip {
-    display: none;
+    grid-template-columns: repeat(12, 1fr);
   }
 }
 
@@ -3939,6 +4360,39 @@ textarea.form-control {
   .config-viewer {
     height: auto;
     min-height: 30rem;
+  }
+
+  /* En-tête court : modèle et couleurs visibles dès l'arrivée */
+  .shop-header:has(.config-steps) {
+    padding: clamp(0.9rem, 2.6vh, 2rem) 4% clamp(0.8rem, 2vh, 1.5rem);
+  }
+
+  .shop-header:has(.config-steps) .shop-eyebrow {
+    display: none;
+  }
+
+  .shop-header:has(.config-steps) .shop-title {
+    font-size: clamp(1.6rem, 4vh, 2.4rem);
+  }
+
+  .shop-header:has(.config-steps) .shop-subtitle {
+    max-width: none;
+    margin-top: 0.35rem;
+  }
+
+  .config-panel {
+    gap: 0.8rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .config-parts {
+    gap: 0.6rem;
+  }
+
+  .config-about {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
   /* Bouton « Retourner » : dans le panneau, sous les couleurs */
@@ -3957,5 +4411,41 @@ textarea.form-control {
   .config-swatch {
     width: 1.7rem;
     height: 1.7rem;
+  }
+}
+
+/* Ordinateur portable (écran peu haut) : le chevalet reste entier à l'écran */
+@media (min-width: 64em) and (max-height: 52em) {
+  .config-layout {
+    align-items: start;
+  }
+
+  .config-viewer {
+    height: calc(100vh - 12rem);
+    height: calc(100svh - 12rem);
+    min-height: 24rem;
+  }
+
+  .config-panel {
+    gap: 0.65rem;
+    padding-block: 1rem;
+  }
+
+  .config-panel__head {
+    flex-wrap: nowrap;
+  }
+
+  .config-panel__title {
+    font-size: 1.35rem;
+  }
+
+  .config-panel__price {
+    flex: none;
+    font-size: 0.8rem;
+  }
+
+  .config-recap {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
   }
 }

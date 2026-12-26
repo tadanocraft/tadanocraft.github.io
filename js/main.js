@@ -13,20 +13,21 @@ const STUDIO_CONFIG = {
 
 window.STUDIO_CONFIG = STUDIO_CONFIG;
 
-// Carrousel 3D de la page d'accueil (ajoute une ligne pour un nouveau fichier .glb)
-// contact : type pré-sélectionné par « Demander un devis » (design, impression3d, plv, autre)
+// Modèles personnalisables du bloc 3D de l'accueil (ordinateur et tablette).
+// Un bloc { … } par modèle : flèches, points et compteur apparaissent dès le deuxième.
+// prix : le même que prixDepart dans js/sur-mesure.js
+// lien : l'ancre est l'id du modèle dans js/sur-mesure.js
+// affiche : image d'attente pendant le chargement (facultative)
+// retourner : animations du GLB pour le bouton « Retourner la plaque » (facultatif)
 const MODELS_3D = [
   {
-    src: "media/3d/plaquette tadano v2.glb",
-    title: "Plaquette Tadano Craft",
-    alt: "Plaquette Tadano Craft — Modèle 3D interactif",
-    contact: "impression3d",
-  },
-  {
-    src: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
-    title: "Présentoir Jacob Haute Coiffure",
-    alt: "Présentoir 3D personnalisé Jacob Haute Coiffure — Tadano Craft",
-    contact: "plv",
+    src: "media/3d/chevalet-multifonction.glb",
+    affiche: "media/images/modeles/chevalet-multifonction.webp",
+    title: "Chevalet multifonction",
+    alt: "Chevalet multifonction personnalisable — Modèle 3D interactif",
+    prix: "À partir de 35 €",
+    lien: "pages/sur-mesure.html#chevalet-multifonction",
+    retourner: { versArriere: "Retourner", versAvant: "Remettre" },
   },
 ];
 
@@ -39,6 +40,7 @@ const MODELS_3D = [
 // apercu: false  → jamais tirée au sort pour l'aperçu de la carte (ex. visuel de Noël)
 // vignette: true → version légère (720 px) dans realisations/vignettes/, même nom.
 //        Facultatif : sans cette ligne, la photo d'origine est affichée partout.
+// modele3d: "media/3d/….glb" → facultatif : étiquette « 3D » et bouton « Voir en 3D »
 // contact : type pré-sélectionné par « Demander un projet similaire »
 //           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
@@ -59,6 +61,7 @@ const REALISATIONS_PORTFOLIO = [
     alt: "Présentoir comptoir imprimé en 3D avec QR code prise de RDV — Tadano Craft Charleroi",
     featured: true,
     contact: "plv",
+    modele3d: "media/3d/Jacob Haute Coiffure_Présentoir-02.glb",
   },
   {
     file: "boite-refermable.webp",
@@ -101,6 +104,7 @@ const REALISATIONS_PORTFOLIO = [
     title: "Porte-clés bicolore Tadano Craft",
     cat: "Impression 3D",
     alt: "Porte-clés personnalisé imprimé en 3D aux couleurs Tadano Craft",
+    modele3d: "media/3d/plaquette tadano v2.glb",
   },
   {
     file: "ventilation.webp",
@@ -616,7 +620,54 @@ function swapTopOverlay(toId) {
   window.history.replaceState({ tadanoDepth: overlayStack.length }, "");
 }
 
-function openLightbox(src, caption = "", similar = null) {
+// Modèle 3D d'une réalisation, à la place de la photo agrandie.
+// Le <model-viewer> est créé (et le .glb chargé) seulement à la demande
+function afficherPhotoEn3D(actif) {
+  const lightbox = document.getElementById("lightbox");
+  const cadre = document.getElementById("lightbox3d");
+  const bouton = document.getElementById("lightbox3dBtn");
+  if (!lightbox || !cadre || !bouton) return;
+
+  cadre.innerHTML = "";
+  if (actif) {
+    const mv = document.createElement("model-viewer");
+    const attributs = {
+      src: bouton.dataset.modele3d,
+      alt: `${document.getElementById("lightbox-img").alt} — modèle 3D`,
+      "camera-controls": "",
+      "disable-pan": "",
+      "touch-action": "none",
+      "camera-orbit": "35deg 65deg 115%",
+      "max-camera-orbit": "auto 90deg 160%",
+      "interaction-prompt": "none",
+      "tone-mapping": "commerce",
+      "shadow-intensity": "0.7",
+      "environment-image": "neutral",
+      exposure: "0.8",
+    };
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      attributs["auto-rotate"] = "";
+      attributs["rotation-per-second"] = "14deg";
+    }
+    Object.entries(attributs).forEach(([nom, valeur]) =>
+      mv.setAttribute(nom, valeur),
+    );
+    const message = document.createElement("p");
+    message.className = "lightbox__3d-message";
+    message.setAttribute("role", "status");
+    message.textContent = "Chargement du modèle 3D…";
+    mv.addEventListener("load", () => message.remove());
+    mv.addEventListener("error", () => {
+      message.textContent = "Le modèle 3D n'a pas pu être chargé.";
+    });
+    cadre.append(mv, message);
+  }
+  cadre.hidden = !actif;
+  lightbox.classList.toggle("is-3d", actif);
+  bouton.textContent = actif ? "Revoir la photo" : "Voir en 3D";
+}
+
+function openLightbox(src, caption = "", similar = null, modele3d = "") {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
@@ -628,6 +679,14 @@ function openLightbox(src, caption = "", similar = null) {
     lightboxCaption.textContent = caption;
     lightboxCaption.hidden = !caption;
   }
+
+  // Bouton « Voir en 3D » (réalisations avec modele3d)
+  const btn3d = document.getElementById("lightbox3dBtn");
+  if (btn3d) {
+    btn3d.hidden = !modele3d;
+    btn3d.dataset.modele3d = modele3d;
+  }
+  afficherPhotoEn3D(false);
 
   // Bouton « Demander un projet similaire » (photos du portfolio)
   const similarBtn = document.getElementById("lightboxSimilarBtn");
@@ -658,6 +717,7 @@ function closeLightbox(fromPopState = false) {
   setTimeout(() => {
     if (lightbox.classList.contains("is-open")) return;
     lightboxImg.removeAttribute("src");
+    afficherPhotoEn3D(false);
     if (lightboxCaption) {
       lightboxCaption.textContent = "";
       lightboxCaption.hidden = true;
@@ -710,8 +770,14 @@ function portfolioTileAttrs(item) {
   return `role="button" tabindex="0"
     data-lightbox-src="${src}"
     data-lightbox-caption="${title}"
+    data-modele3d="${escapeHtml(item.modele3d || "")}"
     data-similar-type="${contactTypeFor(item)}"
     data-similar-subject="${title}"`;
+}
+
+// Étiquette « 3D » des réalisations à voir aussi en 3D
+function portfolioBadge3d(item) {
+  return item.modele3d ? '<span class="badge-3d">3D</span>' : "";
 }
 
 function portfolioAlt(item) {
@@ -740,6 +806,7 @@ function initWorkPreview() {
             loading="lazy"
             alt="${portfolioAlt(item)}"
           />
+          ${portfolioBadge3d(item)}
           <figcaption class="work-tile__caption">
             <span class="work-tile__cat">${escapeHtml(item.cat || "")}</span>
             <span class="work-tile__title">${escapeHtml(item.title || "")}</span>
@@ -847,6 +914,7 @@ function initPortfolioGallery() {
               loading="lazy"
               alt="${portfolioAlt(item)}"
             />
+            ${portfolioBadge3d(item)}
             <figcaption class="masonry-item__caption">
               ${title}
             </figcaption>
@@ -899,19 +967,117 @@ function initPortfolioGallery() {
 /* ==========================================================================
    6. CARROUSEL 3D & BOUCLIER ANTI-BLOCAGE DU SCROLL SUR MOBILE
    ========================================================================== */
+// Bouton « Retourner la plaque » : joue l'animation du GLB (comme pages/sur-mesure.html).
+// animations() renvoie { versArriere, versAvant }, ou rien si le modèle n'en a pas
+// (le bouton reste alors masqué)
+function initRetournement(viewer, bouton, animations) {
+  const cadrageRepos = viewer.getAttribute("camera-orbit");
+  const distanceRepos = cadrageRepos.split(" ")[2];
+  const rotationAuto =
+    viewer.hasAttribute("auto-rotate") &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let faceArriere = false;
+  let enAnimation = false;
+  let cible = null;
+  let securite = null;
+  let reprise = null;
+
+  // Pose au repos = 1re image de l'animation suivante (face avant ou arrière)
+  function poseRepos() {
+    const noms = animations();
+    if (!noms) return;
+    viewer.pause();
+    viewer.animationName = faceArriere ? noms.versAvant : noms.versArriere;
+    viewer.currentTime = 0;
+  }
+
+  // Ramène la plaque face au visiteur par le plus court chemin
+  function cadrerDeFace(distance, hausse) {
+    const tour = 2 * Math.PI;
+    const actuel = viewer.getCameraOrbit().theta;
+    let ecart = (Math.PI / 3 + viewer.turntableRotation - actuel) % tour;
+    if (ecart > Math.PI) ecart -= tour;
+    if (ecart < -Math.PI) ecart += tour;
+    viewer.cameraOrbit = `${actuel + ecart}rad 75deg ${distance}`;
+    viewer.cameraTarget = `${cible.x}m ${cible.y + hausse}m ${cible.z}m`;
+  }
+
+  function finRetournement() {
+    if (!enAnimation) return;
+    clearTimeout(securite);
+    enAnimation = false;
+    faceArriere = !faceArriere;
+    poseRepos();
+    cadrerDeFace(distanceRepos, 0);
+    bouton.disabled = false;
+    // Un temps d'arrêt pour voir la face, puis la rotation reprend
+    reprise = setTimeout(() => {
+      viewer.autoRotate = rotationAuto;
+    }, 2500);
+  }
+
+  function reinitialiser(recadrer) {
+    clearTimeout(securite);
+    clearTimeout(reprise);
+    enAnimation = false;
+    faceArriere = false;
+    cible = null;
+    if (bouton) {
+      bouton.hidden = !animations();
+      bouton.disabled = false;
+    }
+    if (recadrer) {
+      viewer.autoRotate = rotationAuto;
+      viewer.cameraOrbit = cadrageRepos;
+      viewer.cameraTarget = "auto auto auto";
+    }
+  }
+
+  bouton?.addEventListener("click", () => {
+    if (enAnimation || !viewer.loaded || !animations()) return;
+    enAnimation = true;
+    bouton.disabled = true;
+    clearTimeout(reprise);
+    viewer.autoRotate = false;
+    cible ||= viewer.getCameraTarget();
+    poseRepos();
+    // Plus large et un peu plus haut : la plaque se soulève pendant l'animation
+    cadrerDeFace("145%", 0.03);
+    viewer.play({ repetitions: 1 });
+    // Sécurité : si l'animation ne se termine pas (onglet masqué…), on finit quand même
+    securite = setTimeout(
+      finRetournement,
+      (viewer.duration || 2.3) * 1000 + 1500,
+    );
+  });
+
+  viewer.addEventListener("finished", finRetournement);
+  viewer.addEventListener("load", () => {
+    if (!enAnimation) poseRepos();
+  });
+
+  return { reinitialiser };
+}
+
 function initStudio3DCarousel() {
   const viewerCard = document.getElementById("viewerCard");
   const viewer = document.getElementById("studioModelViewer");
   const scrollGuard = document.getElementById("viewerScrollGuard");
   const hintBtn = document.getElementById("viewerHintBtn");
   const hintText = document.getElementById("viewerHintText");
+  const posterEl = document.getElementById("viewerPoster");
   const titleEl = document.getElementById("viewerModelTitle");
+  const priceEl = document.getElementById("viewerModelPrice");
+  const linkEl = document.getElementById("viewerModelLink");
   const counterEl = document.getElementById("viewerCounter");
   const prevBtn = document.getElementById("viewerPrevBtn");
   const nextBtn = document.getElementById("viewerNextBtn");
   const dotsContainer = document.getElementById("viewerDots");
+  const turnBtn = document.getElementById("viewerTurnBtn");
 
   if (!viewer || MODELS_3D.length === 0) return;
+
+  viewerCard?.classList.toggle("is-single", MODELS_3D.length === 1);
 
   let currentIndex = 0;
 
@@ -976,11 +1142,22 @@ function initStudio3DCarousel() {
 
   const dots = dotsContainer?.querySelectorAll(".viewer-dot") || [];
 
+  const retournement = initRetournement(
+    viewer,
+    turnBtn,
+    () => MODELS_3D[currentIndex].retourner,
+  );
+
   function showModel(index, animate = true) {
     currentIndex = (index + MODELS_3D.length) % MODELS_3D.length;
     const item = MODELS_3D[currentIndex];
 
+    // Nouveau modèle : face avant, cadrage et rotation de départ
+    retournement.reinitialiser(animate);
+
     if (titleEl) titleEl.textContent = item.title;
+    if (priceEl) priceEl.textContent = item.prix;
+    if (linkEl) linkEl.href = item.lien;
     if (counterEl) {
       counterEl.textContent = `${currentIndex + 1} / ${MODELS_3D.length}`;
     }
@@ -989,6 +1166,10 @@ function initStudio3DCarousel() {
     });
 
     const loadModel = () => {
+      if (posterEl) {
+        posterEl.hidden = !item.affiche;
+        if (item.affiche) posterEl.src = item.affiche;
+      }
       viewer.setAttribute("src", item.src);
       viewer.setAttribute("alt", item.alt);
     };
@@ -1009,11 +1190,6 @@ function initStudio3DCarousel() {
 
   viewer.addEventListener("load", () => {
     viewer.classList.remove("is-switching");
-  });
-
-  document.getElementById("viewerSimilarBtn")?.addEventListener("click", () => {
-    const item = MODELS_3D[currentIndex];
-    requestSimilarProject(item.contact || "impression3d", item.title);
   });
 
   prevBtn?.addEventListener("click", () => showModel(currentIndex - 1));
@@ -1073,6 +1249,8 @@ function initContactStepper() {
   let current = 1;
   let lastPointerDown = 0;
 
+  let modeleChoisi = ""; // modèle venant du configurateur (étape 2 déjà cochée)
+
   const checkedInput = (name) =>
     form.querySelector(`input[name="${name}"]:checked`);
   const checkedValue = (name) => checkedInput(name)?.value || "";
@@ -1095,6 +1273,7 @@ function initContactStepper() {
       current === lastStep || (current === 1 && !checkedValue("etape_type"));
     submitBtn.hidden = current !== lastStep;
 
+    if (current === 3) ajusterDescription();
     if (current === lastStep) updateRecap();
     form.closest(".modal-dialog")?.scrollTo({ top: 0 });
     if (focus) {
@@ -1104,13 +1283,25 @@ function initContactStepper() {
     }
   }
 
+  // Message pré-rempli : le champ s'agrandit pour montrer aussi la dernière
+  // ligne, à compléter (« Mon texte / logo / lien à intégrer »)
+  function ajusterDescription() {
+    inputProjet.style.height = "";
+    const manque = inputProjet.scrollHeight - inputProjet.clientHeight;
+    if (manque > 0) {
+      inputProjet.style.height = `${Math.min(inputProjet.offsetHeight + manque, 280)}px`;
+    }
+  }
+
   function renderPrecisions() {
     const key = checkedInput("etape_type")?.dataset.precisions;
-    precisionChips.innerHTML = (CONTACT_PRECISIONS[key] || [])
+    const options = CONTACT_PRECISIONS[key] || [];
+    const modele = key === "plv" ? modeleChoisi : "";
+    precisionChips.innerHTML = (modele ? [modele, ...options] : options)
       .map(
         (opt) => `
           <label class="chip">
-            <input type="radio" name="etape_precision" value="${escapeHtml(opt)}" class="sr-only" />
+            <input type="radio" name="etape_precision" value="${escapeHtml(opt)}" class="sr-only"${opt === modele ? " checked" : ""} />
             <span>${escapeHtml(opt)}</span>
           </label>`,
       )
@@ -1143,6 +1334,7 @@ function initContactStepper() {
 
   function resetStepper() {
     form.reset();
+    modeleChoisi = "";
     renderPrecisions();
     [inputProjet, inputEmail, inputPhone].forEach((el) =>
       setFieldError(el, ""),
@@ -1264,8 +1456,10 @@ function initContactStepper() {
   return {
     // Pré-sélectionne le type, propose les précisions (étape 2)
     // et commence la description avec le projet de référence
-    prefill(type, subject) {
+    // (modele : support déjà choisi dans le configurateur, coché d'avance)
+    prefill(type, subject, modele = "") {
       resetStepper();
+      modeleChoisi = modele;
       const radio = form.querySelector(
         `input[name="etape_type"][data-precisions="${type}"]`,
       );
@@ -1287,6 +1481,7 @@ let contactStepper = null;
 // le calque actuel (lightbox remplacée, modale Réalisations conservée)
 function requestSimilarProject(type, subject) {
   contactStepper?.prefill(type, subject);
+  afficherPhotoEn3D(false);
   if (overlayStack[overlayStack.length - 1] === "lightbox") {
     swapTopOverlay("modalContact");
   } else {
@@ -1408,14 +1603,24 @@ document.addEventListener("DOMContentLoaded", () => {
   initStudio3DCarousel();
   contactStepper = initContactStepper();
 
-  // Chevalet de la section « Modèles personnalisables » : les couleurs par
-  // défaut sont déjà dans le fichier GLB
+  // Chevalet de l'accueil (bloc 3D du haut, ou carte sur téléphone) : les
+  // couleurs par défaut sont déjà dans le fichier GLB
   const animationsReduites = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
   document.querySelectorAll("[data-chevalet-vitrine]").forEach((vitrine) => {
     if (animationsReduites) vitrine.removeAttribute("auto-rotate");
   });
+
+  // Carte du chevalet sur téléphone : même bouton « Retourner la plaque »
+  const vitrineTelephone = document.getElementById("customTeaserViewer");
+  if (vitrineTelephone) {
+    initRetournement(
+      vitrineTelephone,
+      document.getElementById("customTurnBtn"),
+      () => MODELS_3D[0].retourner,
+    ).reinitialiser(false);
+  }
 
   // Ancres directes : tadanocraft.com/#devis (ancien lien : #sur-mesure), /#services, /#realisations,
   // /#devis-design, /#devis-impression3d, /#devis-plv (formulaire pré-rempli)
@@ -1430,22 +1635,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const devisMatch = hash.match(/^#devis-(design|impression3d|plv|autre)$/);
   if (devisMatch && contactStepper) {
-    contactStepper.prefill(devisMatch[1]);
-    // Message préparé par le configurateur de pages/sur-mesure.html
+    // Modèle et message préparés par le configurateur de pages/sur-mesure.html
     try {
       const message = sessionStorage.getItem("tadanoDevisMessage");
+      const modele = sessionStorage.getItem("tadanoDevisModele") || "";
+      sessionStorage.removeItem("tadanoDevisModele");
+      contactStepper.prefill(devisMatch[1], "", modele);
       if (message) {
         document.getElementById("inputProjet").value = message;
         sessionStorage.removeItem("tadanoDevisMessage");
       }
     } catch (err) {
       /* stockage indisponible : formulaire sans message */
+      contactStepper.prefill(devisMatch[1]);
     }
     openModal("modalContact");
   } else if (hash === "#devis" || hash === "#sur-mesure") {
     openModal("modalContact");
   } else if (hash === "#services") {
     openModal("modalServices");
+  } else if (
+    hash === "#personnalisables" &&
+    window.matchMedia("(min-width: 48em)").matches
+  ) {
+    // Section réservée au téléphone : ailleurs, le chevalet est dans le bloc 3D
+    document.getElementById("viewerCard")?.scrollIntoView({ block: "center" });
   }
 
   // A. Flux Instagram Behold.so
@@ -1508,6 +1722,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (e.target.closest("#lightbox3dBtn")) {
+      const enPhoto = !document
+        .getElementById("lightbox")
+        .classList.contains("is-3d");
+      afficherPhotoEn3D(enPhoto);
+      return;
+    }
+
     const lightboxTrigger = e.target.closest("[data-lightbox-src]");
     if (lightboxTrigger) {
       const { lightboxSrc, lightboxCaption, similarType, similarSubject } =
@@ -1516,6 +1738,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lightboxSrc,
         lightboxCaption || "",
         similarType ? { type: similarType, subject: similarSubject } : null,
+        lightboxTrigger.dataset.modele3d,
       );
       return;
     }
@@ -1552,9 +1775,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // D. Bouton flottant (téléphone / tablette) : visible dès l'arrivée,
-  //     masqué près de la section contact et du pied de page
+  //     masqué dès que le bouton de la carte du chevalet approche, puis près
+  //     de la section contact et du pied de page
   const fabWrapper = document.querySelector(".fab-wrapper");
   const fabHideZones = [
+    document.getElementById("customTurnBtn"),
+    document.querySelector(".custom-card__body"),
+    document.querySelector(".viewer-offer"),
     document.querySelector(".contact-section"),
     document.querySelector(".site-footer"),
   ].filter(Boolean);
