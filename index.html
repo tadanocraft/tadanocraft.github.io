@@ -786,14 +786,16 @@
           <div class="modal-intro">
             <h3 class="modal-intro__title">Du visuel à l'objet</h3>
             <p class="modal-intro__text">
-              Je dessine votre image de marque et je la fabrique en 3D : un
-              seul interlocuteur, du premier croquis à la pièce finie.
+              Je dessine votre image et je la fabrique en 3D. Un seul
+              interlocuteur, du premier croquis à la pièce finie.
             </p>
           </div>
 
-          <div class="masonry-grid masonry-grid--services">
-            <figure class="masonry-item">
-              <div class="masonry-item__image-wrapper">
+          <!-- Images des services : portrait 4:5, 1200 × 1500 px, .webp.
+               Pour en changer : remplacer le fichier (même nom) ou la ligne src -->
+          <div class="service-list">
+            <article class="service-card">
+              <div class="service-card__media">
                 <img
                   src="media/images/Services/Design graphique.webp"
                   width="800"
@@ -802,18 +804,17 @@
                   alt="Design graphique, création de logo et identité visuelle Tadano Craft"
                 />
               </div>
-              <figcaption class="masonry-item__body">
-                <h4 class="masonry-item__title">Design graphique</h4>
-                <p class="masonry-item__desc">
+              <div class="service-card__body">
+                <h4 class="service-card__title">Design graphique</h4>
+                <p class="service-card__desc">
                   Logo, identité visuelle, charte graphique, flyers, cartes de
-                  visite, lettrage de véhicule ou de vitrine. Vous recevez des
+                  visite, lettrage de véhicule ou de vitrine : je vous livre des
                   fichiers prêts pour l'impression et le web.
                 </p>
-              </figcaption>
-            </figure>
-
-            <figure class="masonry-item">
-              <div class="masonry-item__image-wrapper">
+              </div>
+            </article>
+            <article class="service-card">
+              <div class="service-card__media">
                 <img
                   src="media/images/Services/sur-mesure.webp"
                   width="800"
@@ -822,20 +823,17 @@
                   alt="Modèles sur mesure, impression 3D et conception de pièces"
                 />
               </div>
-              <figcaption class="masonry-item__body">
-                <h4 class="masonry-item__title">
-                  Impression 3D &amp; conception
-                </h4>
-                <p class="masonry-item__desc">
-                  Pièce cassée ou introuvable, objet personnalisé, prototype :
-                  je modélise et j'imprime à la demande. Fabrication en 3 à 5
-                  jours ouvrables (à titre indicatif).
+              <div class="service-card__body">
+                <h4 class="service-card__title">Impression 3D &amp; conception</h4>
+                <p class="service-card__desc">
+                  Pièce cassée ou introuvable, objet personnalisé, prototype : je
+                  le modélise et je l'imprime. Fabrication en 3 à 5 jours
+                  ouvrables (à titre indicatif).
                 </p>
-              </figcaption>
-            </figure>
-
-            <figure class="masonry-item">
-              <div class="masonry-item__image-wrapper">
+              </div>
+            </article>
+            <article class="service-card">
+              <div class="service-card__media">
                 <img
                   src="media/images/Services/modèle_soudure.webp"
                   width="800"
@@ -844,41 +842,30 @@
                   alt="Supports visuels 3D, porte-cartes soudeur et PLV marketing"
                 />
               </div>
-              <figcaption class="masonry-item__body">
-                <h4 class="masonry-item__title">
-                  Supports PLV &amp; marketing
-                </h4>
-                <p class="masonry-item__desc">
-                  Chevalets NFC / QR pour récolter des avis Google, présentoirs
-                  de comptoir, porte-cartes de visite, éléments de stand : des
-                  supports à vos couleurs, en boutique comme en salon.
+              <div class="service-card__body">
+                <h4 class="service-card__title">Supports PLV &amp; marketing</h4>
+                <p class="service-card__desc">
+                  Chevalets NFC / QR pour récolter des avis Google, présentoirs de
+                  comptoir, porte-cartes, éléments de stand : je les fabrique à
+                  vos couleurs, pour votre boutique ou vos salons.
                 </p>
-                <a href="pages/sur-mesure.html" class="masonry-item__link"
-                  >Voir les modèles personnalisables →</a
+                <a href="pages/sur-mesure.html" class="service-card__link"
+                  >Voir les modèles →</a
                 >
-              </figcaption>
-            </figure>
+              </div>
+            </article>
           </div>
 
-          <!-- Section Services Complémentaires -->
-          <section
-            class="complementary-services"
-            aria-labelledby="titleComplementary"
-          >
-            <div class="complementary-services__header">
-              <span class="complementary-services__eyebrow">Sur demande</span>
-              <h4 id="titleComplementary" class="complementary-services__title">
-                Services complémentaires
-              </h4>
-              <p class="complementary-services__subtitle">
-                Pour aller plus loin autour de votre identité visuelle, de votre
-                décoration ou de vos événements.
-              </p>
-            </div>
-
-            <div class="complementary-grid">
-              <article class="complementary-card">
-                <div class="complementary-card__icon" aria-hidden="true">
+          <!-- Autres services. Image facultative : coller cette ligne juste après
+               l'ouverture de <article> (elle prend la place de l'icône) :
+               <div class="service-card__media"><img src="media/images/Services/NOM.webp" width="800" height="1000" loading="lazy" alt="…" /></div> -->
+          <section class="service-more" aria-labelledby="titleComplementary">
+            <h3 id="titleComplementary" class="service-more__title">
+              Mes autres services
+            </h3>
+            <div class="service-list">
+              <article class="service-card service-card--icon service-card--star">
+                <div class="service-card__icon" aria-hidden="true">
                   <svg
                     class="icon-md"
                     fill="none"
@@ -893,17 +880,28 @@
                     />
                   </svg>
                 </div>
-                <h5 class="complementary-card__title">
-                  Vectorisation complexe
-                </h5>
-                <p class="complementary-card__desc">
-                  Un vieux logo, un croquis ou une illustration redessinés en
-                  vectoriel, nets à toutes les tailles.
-                </p>
+                <div class="service-card__body">
+                  <span class="service-card__tag">Ma spécialité</span>
+                  <h4 class="service-card__title">Vectorisation complexe</h4>
+                  <p class="service-card__desc">
+                    Un vieux logo, un croquis, une illustration pleine de détails ?
+                    C'est ce que je préfère : je le redessine en vectoriel, net à
+                    toutes les tailles.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn-hero service-card__cta"
+                    data-switch-modal="modalServices:modalContact"
+                    data-devis-type="autre"
+                    data-devis-precision="Vectorisation"
+                  >
+                    Demander un devis
+                  </button>
+                </div>
               </article>
 
-              <article class="complementary-card">
-                <div class="complementary-card__icon" aria-hidden="true">
+              <article class="service-card service-card--icon">
+                <div class="service-card__icon" aria-hidden="true">
                   <svg
                     class="icon-md"
                     fill="none"
@@ -918,15 +916,17 @@
                     />
                   </svg>
                 </div>
-                <h5 class="complementary-card__title">Stickers</h5>
-                <p class="complementary-card__desc">
-                  Autocollants découpés à la forme, étiquettes produits et
-                  stickers promotionnels pour vos emballages ou événements.
-                </p>
+                <div class="service-card__body">
+                  <h4 class="service-card__title">Stickers</h4>
+                  <p class="service-card__desc">
+                    Autocollants découpés à la forme et étiquettes, pour vos
+                    produits, vos emballages ou vos événements.
+                  </p>
+                </div>
               </article>
 
-              <article class="complementary-card">
-                <div class="complementary-card__icon" aria-hidden="true">
+              <article class="service-card service-card--icon">
+                <div class="service-card__icon" aria-hidden="true">
                   <svg
                     class="icon-md"
                     fill="none"
@@ -941,38 +941,34 @@
                     />
                   </svg>
                 </div>
-                <h5 class="complementary-card__title">
-                  Goodies &amp; accessoires
-                </h5>
-                <p class="complementary-card__desc">
-                  Tours de cou, accessoires d'événements et objets aux couleurs
-                  de votre marque, pour vos équipes ou vos clients.
-                </p>
+                <div class="service-card__body">
+                  <h4 class="service-card__title">Goodies &amp; accessoires</h4>
+                  <p class="service-card__desc">
+                    Tours de cou, accessoires d'événements et objets à vos
+                    couleurs, pour vos équipes ou vos clients.
+                  </p>
+                </div>
               </article>
             </div>
           </section>
 
           <div class="method-box">
             <div>
-              <h4 class="method-box__heading text-brand">La méthode</h4>
-              <ul class="method-list">
+              <h4 class="method-box__heading">La méthode</h4>
+              <ol class="method-list">
                 <li>
-                  <strong>1. Échange :</strong> vos besoins, votre public, votre
-                  budget.
+                  <span><strong>Échange :</strong> vos besoins, votre public, votre budget.</span>
                 </li>
                 <li>
-                  <strong>2. Direction :</strong> une piste visuelle validée
-                  ensemble.
+                  <span><strong>Direction :</strong> une piste visuelle validée ensemble.</span>
                 </li>
                 <li>
-                  <strong>3. Conception :</strong> maquettes ou prototype, puis
-                  ajustements.
+                  <span><strong>Conception :</strong> maquettes ou prototype, puis ajustements.</span>
                 </li>
                 <li>
-                  <strong>4. Livraison :</strong> fichiers finaux et/ou pièces
-                  imprimées.
+                  <span><strong>Livraison :</strong> fichiers finaux et/ou pièces imprimées.</span>
                 </li>
-              </ul>
+              </ol>
             </div>
             <div class="method-box__cta">
               <h4 class="method-box__heading">Un projet en tête ?</h4>

@@ -1249,7 +1249,7 @@ function initContactStepper() {
   let current = 1;
   let lastPointerDown = 0;
 
-  let modeleChoisi = ""; // modèle venant du configurateur (étape 2 déjà cochée)
+  let modeleChoisi = ""; // choix déjà coché à l'étape 2 (configurateur, « Mes services »)
 
   const checkedInput = (name) =>
     form.querySelector(`input[name="${name}"]:checked`);
@@ -1296,12 +1296,14 @@ function initContactStepper() {
   function renderPrecisions() {
     const key = checkedInput("etape_type")?.dataset.precisions;
     const options = CONTACT_PRECISIONS[key] || [];
-    const modele = key === "plv" ? modeleChoisi : "";
-    precisionChips.innerHTML = (modele ? [modele, ...options] : options)
+    // Modèle du configurateur : choix ajouté en premier à la liste PLV
+    const ajout =
+      key === "plv" && modeleChoisi && !options.includes(modeleChoisi);
+    precisionChips.innerHTML = (ajout ? [modeleChoisi, ...options] : options)
       .map(
         (opt) => `
           <label class="chip">
-            <input type="radio" name="etape_precision" value="${escapeHtml(opt)}" class="sr-only"${opt === modele ? " checked" : ""} />
+            <input type="radio" name="etape_precision" value="${escapeHtml(opt)}" class="sr-only"${opt === modeleChoisi ? " checked" : ""} />
             <span>${escapeHtml(opt)}</span>
           </label>`,
       )
@@ -1709,6 +1711,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const switchTrigger = e.target.closest("[data-switch-modal]");
     if (switchTrigger) {
       const [fromId, toId] = switchTrigger.dataset.switchModal.split(":");
+      // « Demander un devis » d'un service : type (et précision) déjà choisis
+      const { devisType, devisPrecision } = switchTrigger.dataset;
+      if (devisType) contactStepper?.prefill(devisType, "", devisPrecision);
       switchModal(fromId, toId);
       return;
     }
