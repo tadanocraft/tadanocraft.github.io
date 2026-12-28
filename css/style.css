@@ -3728,6 +3728,41 @@ textarea.form-control {
   min-height: 2.75rem;
 }
 
+.custom-card__nav {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.custom-card__nav[hidden] {
+  display: none;
+}
+
+.custom-card__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999rem;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background-color: #2a2a2f;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+/* Photo agrandie en 3D : bouton en bas du cadre */
+.lightbox__turn {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 2.75rem;
+}
+
 .viewer-turn:disabled {
   opacity: 0.6;
   cursor: progress;

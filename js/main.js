@@ -16,6 +16,8 @@ window.STUDIO_CONFIG = STUDIO_CONFIG;
 // Modèles personnalisables du bloc 3D de l'accueil (ordinateur et tablette).
 // Un bloc { … } par modèle : flèches, points et compteur apparaissent dès le deuxième.
 // prix : le même que prixDepart dans js/sur-mesure.js
+// etiquette : en haut du bloc (« À personnaliser » par défaut)
+// texte : phrase affichée sur la carte du téléphone
 // lien : l'ancre est l'id du modèle dans js/sur-mesure.js
 // affiche : image d'attente pendant le chargement (facultative)
 // retourner : animations du GLB pour le bouton « Retourner la plaque » (facultatif)
@@ -27,6 +29,17 @@ const MODELS_3D = [
     alt: "Chevalet multifonction personnalisable — Modèle 3D interactif",
     prix: "À partir de 35 €",
     lien: "pages/sur-mesure.html#chevalet-multifonction",
+    texte: "Choisissez vos couleurs, je crée votre design.",
+    retourner: { versArriere: "Retourner", versAvant: "Remettre" },
+  },
+  {
+    src: "media/3d/chevalet-cafe-lofino.glb",
+    title: "Café Lofino",
+    etiquette: "Exemple de design",
+    alt: "Chevalet de table Café Lofino, carte à scanner et table réservée — Modèle 3D interactif",
+    prix: "À partir de 35 €",
+    lien: "pages/sur-mesure.html#chevalet-multifonction",
+    texte: "Exemple de design, version café.",
     retourner: { versArriere: "Retourner", versAvant: "Remettre" },
   },
 ];
@@ -44,6 +57,16 @@ const MODELS_3D = [
 // contact : type pré-sélectionné par « Demander un projet similaire »
 //           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
+  {
+    file: "cafe-lofino-mockup.webp",
+    vignette: true,
+    date: "2026-12-28",
+    title: "Chevalets de table — Café Lofino",
+    cat: "Impression 3D",
+    alt: "Mise en situation de deux chevalets de table Café Lofino, carte à scanner et table réservée — Tadano Craft",
+    contact: "plv",
+    modele3d: "media/3d/chevalet-cafe-lofino.glb",
+  },
   {
     file: "Pierret_Camionette.webp",
     date: "2026-11-24",
@@ -661,6 +684,21 @@ function afficherPhotoEn3D(actif) {
       message.textContent = "Le modèle 3D n'a pas pu être chargé.";
     });
     cadre.append(mv, message);
+
+    // Plaque à deux faces : bouton affiché si le .glb contient les animations
+    const boutonRetourner = document.createElement("button");
+    boutonRetourner.type = "button";
+    boutonRetourner.className = "viewer-hint viewer-turn lightbox__turn";
+    boutonRetourner.textContent = "Retourner la plaque";
+    boutonRetourner.hidden = true;
+    cadre.append(boutonRetourner);
+    const noms = { versArriere: "Retourner", versAvant: "Remettre" };
+    const retournement = initRetournement(mv, boutonRetourner, () =>
+      Object.values(noms).every((nom) => mv.availableAnimations?.includes(nom))
+        ? noms
+        : null,
+    );
+    mv.addEventListener("load", () => retournement.reinitialiser(false));
   }
   cadre.hidden = !actif;
   lightbox.classList.toggle("is-3d", actif);
@@ -1024,10 +1062,11 @@ function initRetournement(viewer, bouton, animations) {
     cible = null;
     if (bouton) {
       bouton.hidden = !animations();
-      bouton.disabled = false;
+      bouton.disabled = recadrer; // nouveau modèle : actif une fois chargé
     }
     if (recadrer) {
       viewer.autoRotate = rotationAuto;
+      viewer.resetTurntableRotation(0); // le modèle arrive de face
       viewer.cameraOrbit = cadrageRepos;
       viewer.cameraTarget = "auto auto auto";
     }
@@ -1053,7 +1092,9 @@ function initRetournement(viewer, bouton, animations) {
 
   viewer.addEventListener("finished", finRetournement);
   viewer.addEventListener("load", () => {
-    if (!enAnimation) poseRepos();
+    if (enAnimation) return;
+    poseRepos();
+    if (bouton) bouton.disabled = false;
   });
 
   return { reinitialiser };
@@ -1066,6 +1107,7 @@ function initStudio3DCarousel() {
   const hintBtn = document.getElementById("viewerHintBtn");
   const hintText = document.getElementById("viewerHintText");
   const posterEl = document.getElementById("viewerPoster");
+  const tagEl = document.getElementById("viewerModelTag");
   const titleEl = document.getElementById("viewerModelTitle");
   const priceEl = document.getElementById("viewerModelPrice");
   const linkEl = document.getElementById("viewerModelLink");
@@ -1155,6 +1197,7 @@ function initStudio3DCarousel() {
     // Nouveau modèle : face avant, cadrage et rotation de départ
     retournement.reinitialiser(animate);
 
+    if (tagEl) tagEl.textContent = item.etiquette || "À personnaliser";
     if (titleEl) titleEl.textContent = item.title;
     if (priceEl) priceEl.textContent = item.prix;
     if (linkEl) linkEl.href = item.lien;
@@ -1199,6 +1242,42 @@ function initStudio3DCarousel() {
     dot.addEventListener("click", () => {
       showModel(Number(dot.dataset.index));
     });
+  });
+}
+
+// Carte du chevalet sur téléphone : mêmes modèles (MODELS_3D), flèches et bouton
+// « Retourner la plaque ». Le contenu de départ est déjà dans index.html
+function initCarteTelephone() {
+  const viewer = document.getElementById("customTeaserViewer");
+  const carte = viewer?.closest(".custom-card");
+  const nav = document.getElementById("customNav");
+  if (!viewer || !carte) return;
+
+  let index = 0;
+  const retournement = initRetournement(
+    viewer,
+    document.getElementById("customTurnBtn"),
+    () => MODELS_3D[index].retourner,
+  );
+  retournement.reinitialiser(false);
+  if (!nav || MODELS_3D.length < 2) return;
+
+  nav.hidden = false;
+  nav.addEventListener("click", (e) => {
+    const bouton = e.target.closest("[data-pas]");
+    if (!bouton) return;
+    index =
+      (index + Number(bouton.dataset.pas) + MODELS_3D.length) %
+      MODELS_3D.length;
+    const item = MODELS_3D[index];
+    retournement.reinitialiser(true);
+    viewer.setAttribute("src", item.src);
+    viewer.setAttribute("alt", item.alt);
+    carte.href = item.lien;
+    carte.querySelector(".custom-card__title").textContent = item.title;
+    carte.querySelector(".custom-card__text.phone-only").textContent =
+      item.texte;
+    carte.querySelector(".custom-card__price").textContent = item.prix;
   });
 }
 
@@ -1614,15 +1693,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (animationsReduites) vitrine.removeAttribute("auto-rotate");
   });
 
-  // Carte du chevalet sur téléphone : même bouton « Retourner la plaque »
-  const vitrineTelephone = document.getElementById("customTeaserViewer");
-  if (vitrineTelephone) {
-    initRetournement(
-      vitrineTelephone,
-      document.getElementById("customTurnBtn"),
-      () => MODELS_3D[0].retourner,
-    ).reinitialiser(false);
-  }
+  initCarteTelephone();
 
   // Ancres directes : tadanocraft.com/#devis (ancien lien : #sur-mesure), /#services, /#realisations,
   // /#devis-design, /#devis-impression3d, /#devis-plv (formulaire pré-rempli)

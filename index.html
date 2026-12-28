@@ -354,7 +354,9 @@
             <div class="viewer-card is-single" id="viewerCard">
               <!-- Barre supérieure : étiquette et compteur -->
               <div class="viewer-header-bar">
-                <span class="viewer-model-pill">À personnaliser</span>
+                <span class="viewer-model-pill" id="viewerModelTag"
+                  >À personnaliser</span
+                >
                 <span
                   class="viewer-counter-pill"
                   id="viewerCounter"
@@ -421,7 +423,7 @@
                 id="studioModelViewer"
                 data-chevalet-vitrine
                 loading="lazy"
-                camera-orbit="55deg 75deg 115%"
+                camera-orbit="55deg 75deg 125%"
                 max-camera-orbit="auto 90deg 160%"
                 auto-rotate
                 auto-rotate-delay="2500"
@@ -601,6 +603,41 @@
                   </span>
                 </div>
               </a>
+              <!-- Flèches : affichées par js/main.js dès 2 modèles -->
+              <div id="customNav" class="custom-card__nav" hidden>
+                <button type="button" class="custom-card__arrow" data-pas="-1" aria-label="Modèle 3D précédent">
+                  <svg
+                    class="icon-sm"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.2"
+                      d="M15 19l-7-7 7-7"
+                    />
+                  </svg>
+                </button>
+                <button type="button" class="custom-card__arrow" data-pas="1" aria-label="Modèle 3D suivant">
+                  <svg
+                    class="icon-sm"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.2"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              </div>
               <!-- Hors du lien : retourne la plaque sans changer de page -->
               <button
                 type="button"
