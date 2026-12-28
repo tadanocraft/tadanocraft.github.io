@@ -1456,35 +1456,38 @@
       aria-label="Aperçu agrandi"
       aria-hidden="true"
     >
-      <button
-        type="button"
-        class="btn-close lightbox__close"
-        data-lightbox-close
-        aria-label="Fermer l'aperçu"
-      >
-        <svg
-          class="icon-md"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"
-          ></path>
-        </svg>
-      </button>
       <div class="lightbox__content">
-        <img
-          id="lightbox-img"
-          class="lightbox__img"
-          alt="Aperçu agrandi"
-        />
-        <!-- Modèle 3D à la place de la photo (créé par js/main.js à la demande) -->
-        <div id="lightbox3d" class="lightbox__3d" hidden></div>
+        <!-- Photo (ou modèle 3D) et croix : en haut de l'écran, sur la photo à l'horizontale -->
+        <div class="lightbox__media">
+          <button
+            type="button"
+            class="btn-close lightbox__close"
+            data-lightbox-close
+            aria-label="Fermer l'aperçu"
+          >
+            <svg
+              class="icon-md"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+          <img
+            id="lightbox-img"
+            class="lightbox__img"
+            alt="Aperçu agrandi"
+          />
+          <!-- Modèle 3D à la place de la photo (créé par js/main.js à la demande) -->
+          <div id="lightbox3d" class="lightbox__3d" hidden></div>
+        </div>
         <p id="lightbox-caption" class="lightbox__caption" hidden></p>
         <div class="lightbox__actions">
           <button

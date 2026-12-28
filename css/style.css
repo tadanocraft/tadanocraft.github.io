@@ -3192,6 +3192,13 @@ textarea.form-control {
   max-height: 90vh;
 }
 
+.lightbox__media {
+  display: flex;
+  justify-content: center;
+  min-width: 10rem;
+  min-height: 6rem;
+}
+
 .lightbox__img {
   max-width: 95vw;
   max-height: 80vh;
@@ -3292,6 +3299,68 @@ textarea.form-control {
   font-size: 0.85rem;
   text-align: center;
   pointer-events: none;
+}
+
+/* Téléphone, tablette et petit ordinateur : bandeau réservé à la croix en haut,
+   toujours au même endroit et jamais à cheval sur le bord de la photo */
+@media (max-width: 79.99em) {
+  .lightbox {
+    --zone-croix: calc(4.25rem + env(safe-area-inset-top, 0px));
+    padding: var(--zone-croix) 4% max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .lightbox__close {
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    background-color: #1b1b1e;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+  }
+
+  .lightbox__close:hover {
+    background-color: var(--color-brand);
+  }
+
+  .lightbox__content {
+    max-height: 100%;
+  }
+
+  /* Reste sous la photo : légende et boutons */
+  .lightbox__img {
+    max-width: 100%;
+    max-height: calc(100vh - var(--zone-croix) - 11rem);
+    max-height: calc(100svh - var(--zone-croix) - 11rem);
+  }
+
+  .lightbox__3d {
+    height: min(65vh, 40rem, 100vh - var(--zone-croix) - 11rem);
+    height: min(65vh, 40rem, 100svh - var(--zone-croix) - 11rem);
+  }
+}
+
+/* Téléphone à l'horizontale : pas la place, la croix se pose sur la photo */
+@media (max-width: 63.99em) and (max-height: 30em) {
+  .lightbox {
+    --zone-croix: 0.75rem;
+  }
+
+  .lightbox__media {
+    position: relative;
+  }
+
+  .lightbox__close {
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+
+  .lightbox__img {
+    max-height: calc(100vh - 8.5rem);
+    max-height: calc(100svh - 8.5rem);
+  }
+
+  .lightbox__3d {
+    height: calc(100vh - 8.5rem);
+    height: calc(100svh - 8.5rem);
+  }
 }
 
 /* Étiquette des réalisations à voir en 3D */
