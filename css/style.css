@@ -501,76 +501,173 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
-/* Téléphone : barre plus basse, écarts proportionnels à la largeur */
-@media (max-width: 47.99em) {
-  .site-navbar__inner {
-    height: 3.6rem;
-    padding: 0 0.3rem 0 0.75rem;
-    gap: 0.25rem;
+/* ==========================================================================
+   2C. TÉLÉPHONE / TABLETTE : MENU EN BAS (.tab-bar), LOGO SEUL EN HAUT
+   (sans backdrop-filter : passe au-dessus de <model-viewer>)
+   ========================================================================== */
+.tab-bar {
+  display: none;
+}
+
+@media (max-width: 63.99em) {
+  :root {
+    /* Écart sous la barre, puis place totale qu'elle occupe en bas d'écran */
+    --tab-gap: max(0.6rem, env(safe-area-inset-bottom, 0px));
+    --tab-height: 4.1rem;
+    --tab-space: calc(var(--tab-height) + var(--tab-gap));
   }
 
+  :root:has(.tab-bar--compact) {
+    --tab-height: 3.4rem;
+  }
+
+  /* En haut : le logo seul, qui défile avec la page */
+  .site-navbar {
+    position: absolute;
+  }
+
+  .site-navbar__links,
+  .site-navbar__inner::after {
+    display: none;
+  }
+
+  .site-navbar__inner,
   .site-navbar.is-scrolled .site-navbar__inner {
-    height: 3.3rem;
+    height: 3.6rem;
+    padding: 0;
+    justify-content: center;
+    border: 0;
+    background: none;
+    box-shadow: none;
   }
 
   .site-navbar__logo,
   .site-navbar.is-scrolled .site-navbar__logo {
-    height: 1.85rem;
-  }
-
-  .site-navbar__links {
-    gap: clamp(0.25rem, 1.6vw, 0.6rem);
-  }
-
-  .site-navbar .site-navbar__link {
-    padding: 0.5rem clamp(0.5rem, 2.4vw, 0.9rem);
-    font-size: 0.8rem;
-  }
-
-  .site-navbar__link .icon-sm,
-  .site-navbar__cta-arrow {
-    display: none;
-  }
-
-  .site-navbar .site-navbar__cta {
-    margin-left: 0.3rem;
-    padding: 0.55rem 0.8rem;
-    font-size: 0.8rem;
+    height: 2rem;
   }
 
   .page-wrapper.has-top-nav {
     padding-top: 3.6rem;
+    padding-bottom: calc(var(--tab-space) + 1.25rem);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
-}
 
-/* Téléphones courants : « Studio » masqué (le logo ramène à l'accueil),
-   la place gagnée aère les autres liens */
-@media (max-width: 25.99em) {
-  .site-navbar__link--home {
+  /* Accueil : le grand logo de l'en-tête suffit */
+  .page-wrapper:has(.site-header) .site-navbar {
     display: none;
   }
 
-  .site-navbar .site-navbar__link {
-    padding-inline: clamp(0.5rem, 3vw, 0.8rem);
+  .page-wrapper.has-top-nav:has(.site-header) {
+    padding-top: 1rem;
+  }
+
+  .tab-bar {
+    position: fixed;
+    left: 50%;
+    bottom: var(--tab-gap);
+    z-index: 45;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    width: min(100% - 1.25rem, 29rem);
+    height: var(--tab-height);
+    padding: 0.35rem;
+    transform: translateX(-50%);
+    border-radius: 1.35rem;
+    background: linear-gradient(
+      180deg in oklch,
+      rgba(30, 27, 34, 0.98) 0%,
+      rgba(14, 14, 18, 0.98) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0.7rem 1.8rem rgba(0, 0, 0, 0.65);
+  }
+
+  .tab-bar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: none;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: clamp(0.66rem, 2.9vw, 0.76rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tab-bar__item svg {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .tab-bar--compact .tab-bar__item {
+    gap: 0.1rem;
+  }
+
+  .tab-bar--compact .tab-bar__item svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .tab-bar__item.is-active {
+    background-color: rgba(127, 43, 63, 0.4);
+    box-shadow: inset 0 0 0 1px rgba(224, 122, 145, 0.45);
+    color: var(--color-text);
+  }
+
+  .tab-bar__item--cta {
+    background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    color: var(--color-text);
+  }
+
+  /* Cachée quand une fenêtre est ouverte, ou pendant la saisie (clavier) */
+  html.has-overlay-open .tab-bar,
+  html:has(
+      input:is([type="text"], [type="search"], [type="email"], [type="tel"]):focus,
+      textarea:focus
+    )
+    .tab-bar {
+    visibility: hidden;
+  }
+
+  /* iPhone à l'horizontale : rien sous l'encoche */
+  .modal-sheet {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 }
 
-/* Très petits téléphones */
-@media (max-width: 22.49em) {
-  .site-navbar__logo,
-  .site-navbar.is-scrolled .site-navbar__logo {
-    height: 1.6rem;
+/* Téléphone à l'horizontale : barre basse, icône et mot côte à côte */
+@media (max-width: 63.99em) and (max-height: 30em) {
+  :root,
+  :root:has(.tab-bar--compact) {
+    --tab-height: 3.45rem;
   }
 
-  .site-navbar .site-navbar__link {
-    padding-inline: 0.45rem;
-    font-size: 0.74rem;
+  .tab-bar__item {
+    flex-direction: row;
+    gap: 0.4rem;
   }
 
-  .site-navbar .site-navbar__cta {
-    margin-left: 0.1rem;
-    padding: 0.5rem 0.65rem;
-    font-size: 0.74rem;
+  .tab-bar__item svg,
+  .tab-bar--compact .tab-bar__item svg {
+    width: 1.15rem;
+    height: 1.15rem;
   }
 }
 
@@ -2067,98 +2164,12 @@ select:focus-visible {
 }
 
 /* ==========================================================================
-   8. BOUTON FLOTTANT (UNIQUEMENT GRAND ÉCRAN) & REFLET GPU
+   8. REFLET AU SURVOL DES CARTES & BOUTONS
    ========================================================================== */
-.fab-wrapper {
-  position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  z-index: 40;
-  pointer-events: none;
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s var(--ease-smooth),
-    visibility 0.3s;
-}
-
-/* Masqué près de la section contact et du pied de page (géré par js/main.js) */
-.fab-wrapper.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  transform: translate3d(0, 1rem, 0);
-}
-
-/* Ordinateur : le bouton « Contact » du menu, toujours visible, joue ce rôle
-   (évite aussi que le bouton flottant chevauche le bord du contenu) */
-@media (min-width: 64em) {
-  .fab-wrapper {
-    display: none;
-  }
-}
-
-/* Écran très bas (téléphone à l'horizontale) : pas de bouton flottant */
-@media (max-height: 30em) {
-  .fab-wrapper {
-    display: none !important;
-  }
-}
-
-/* Téléphone / tablette : bouton flottant centré en bas, à portée de pouce */
-@media (max-width: 63.99em) {
-  .fab-wrapper {
-    left: 50%;
-    right: auto;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  .fab-wrapper.is-hidden {
-    transform: translate3d(-50%, 1rem, 0);
-  }
-}
-
-.btn-fab {
-  position: relative;
-  overflow: hidden;
-  white-space: nowrap;
-  pointer-events: auto;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 999rem;
-  background: linear-gradient(180deg in oklch, #943249 0%, #6f2436 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0.65rem 1.75rem rgba(0, 0, 0, 0.55),
-    0 0 1.2rem rgba(127, 43, 63, 0.42);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 0.85rem 1.6rem;
-  cursor: pointer;
-  transition:
-    background 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.btn-fab__text {
-  display: inline-block;
-  pointer-events: none;
-}
-
-.btn-fab:hover {
-  background: linear-gradient(180deg in oklch, #a63953 0%, #7f2b3f 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0.75rem 2rem rgba(0, 0, 0, 0.65),
-    0 0 1.5rem rgba(127, 43, 63, 0.68);
-}
-
 .bento-card::after,
 .social-tile::after,
 .location-card::after,
 .product-card::after,
-.btn-fab::after,
 .btn-primary::after {
   content: "";
   position: absolute;
@@ -2182,7 +2193,6 @@ select:focus-visible {
   .social-tile:hover::after,
   .location-card:hover::after,
   .product-card:hover::after,
-  .btn-fab:hover::after,
   .btn-primary:hover::after {
     transform: translate3d(380%, 0, 0) skewX(-25deg);
     transition: transform 1.05s var(--ease-smooth);
@@ -3374,8 +3384,7 @@ textarea.form-control {
   .social-tile::after,
   .location-card::after,
   .product-card::after,
-  .btn-fab::after,
-  .btn-primary::after {
+    .btn-primary::after {
     transition: none;
   }
 }
@@ -4235,8 +4244,8 @@ textarea.form-control {
   .config-viewer {
     display: flex;
     flex-direction: column;
-    height: clamp(11rem, 100vh - 25.5rem, 32rem);
-    height: clamp(11rem, 100svh - 25.5rem, 32rem);
+    height: clamp(11rem, 100vh - 24.2rem - var(--tab-space), 32rem);
+    height: clamp(11rem, 100svh - 24.2rem - var(--tab-space), 32rem);
   }
 
   /* Indication et bouton sous le modèle : jamais recouvert */
@@ -4355,10 +4364,10 @@ textarea.form-control {
     height: 2.6rem;
   }
 
-  /* Bouton principal : collé en bas de l'écran tant qu'on est dans la page */
+  /* Bouton principal : collé juste au-dessus du menu tant qu'on est dans la page */
   .config-panel .btn-hero {
     position: sticky;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--tab-space) + 0.5rem);
     z-index: 20;
     min-height: 3.1rem;
     box-shadow:
@@ -4368,6 +4377,41 @@ textarea.form-control {
 
   .config-note {
     margin: 0;
+  }
+
+  /* Page Modèles : logo plus bas de hauteur, la place va au modèle 3D */
+  .page-wrapper.has-top-nav:has(.config-layout) {
+    padding-top: 2.6rem;
+  }
+
+  .page-wrapper:has(.config-layout) .site-navbar .site-navbar__inner {
+    height: 2.6rem;
+  }
+
+  .page-wrapper:has(.config-layout) .site-navbar .site-navbar__logo {
+    height: 1.6rem;
+  }
+}
+
+/* Téléphone à l'horizontale : trop peu de hauteur, le bouton suit la page */
+@media (max-width: 63.99em) and (max-height: 30em) {
+  .config-panel .btn-hero {
+    position: static;
+  }
+}
+
+/* Très petit téléphone : sans le logo du haut, les 12 couleurs restent visibles */
+@media (max-width: 39.99em) and (max-height: 38em) {
+  .page-wrapper.has-top-nav:has(.config-layout) {
+    padding-top: 0;
+  }
+
+  .page-wrapper:has(.config-layout) .site-navbar {
+    display: none;
+  }
+
+  .config-viewer {
+    height: 9.75rem;
   }
 }
 

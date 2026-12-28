@@ -331,6 +331,66 @@ window.createOrderReference = createOrderReference;
 /* ==========================================================================
    3. COMPOSANT HEADER UNIQUE (<tadano-header>)
    ========================================================================== */
+// Menu du bas (téléphone / tablette) : mettre true à l'ouverture de la boutique
+// (et ajouter le lien dans 404.html)
+const BOUTIQUE_DANS_MENU_BAS = false;
+
+function tabBarHtml({ base, pagesBase, isHome, isSurMesure, isBoutique }) {
+  // Galerie et formulaire : fenêtres de l'accueil, ou ancres depuis les autres pages
+  const onglets = [
+    {
+      nom: "Accueil",
+      href: `${base}index.html`,
+      actif: isHome,
+      icone: "M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5",
+    },
+    {
+      nom: "Modèles",
+      href: `${pagesBase}sur-mesure.html`,
+      actif: isSurMesure,
+      icone: "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9",
+    },
+    {
+      nom: "Réalisations",
+      href: `${base}index.html#galerie`,
+      fenetre: "modalRealisations",
+      icone: "M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9h.01",
+    },
+    BOUTIQUE_DANS_MENU_BAS && {
+      nom: "Boutique",
+      href: `${pagesBase}boutique.html`,
+      actif: isBoutique,
+      icone: "M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z",
+    },
+    {
+      nom: "Contact",
+      href: `${base}index.html#devis`,
+      fenetre: "modalContact",
+      classe: "tab-bar__item--cta",
+      icone: "M4 5h16v11H9l-5 4V5z",
+    },
+  ].filter(Boolean);
+
+  const items = onglets.map(({ nom, href, actif, fenetre, classe, icone }) => {
+    const classes = ["tab-bar__item", classe, actif && "is-active"]
+      .filter(Boolean)
+      .join(" ");
+    const contenu = `
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${icone}" />
+      </svg>
+      <span>${nom}</span>`;
+    return isHome && fenetre
+      ? `<button type="button" class="${classes}" data-modal-open="${fenetre}">${contenu}</button>`
+      : `<a href="${href}" class="${classes}"${actif ? ' aria-current="page"' : ""}>${contenu}</a>`;
+  });
+
+  return `
+    <nav class="tab-bar${isSurMesure ? " tab-bar--compact" : ""}" aria-label="Navigation principale">
+      ${items.join("")}
+    </nav>`;
+}
+
 class TadanoHeader extends HTMLElement {
   connectedCallback() {
     const inPages = window.location.pathname.includes("/pages/");
@@ -378,7 +438,19 @@ class TadanoHeader extends HTMLElement {
           </div>
         </div>
       </nav>
+      ${tabBarHtml({ base, pagesBase, isHome, isSurMesure, isBoutique })}
     `;
+
+    // « Accueil » quand on y est déjà : remonte en haut, sans recharger
+    this.querySelector('.tab-bar [aria-current="page"]')?.addEventListener(
+      "click",
+      (e) => {
+        e.preventDefault();
+        const doux = !window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches;
+        window.scrollTo({ top: 0, behavior: doux ? "smooth" : "auto" });
+      },
+    );
 
     initNavIndicator(this.querySelector(".site-navbar__links"));
 
@@ -1696,9 +1768,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initCarteTelephone();
 
   // Ancres directes : tadanocraft.com/#devis (ancien lien : #sur-mesure), /#services, /#realisations,
+  // /#galerie (fenêtre « Mes réalisations »),
   // /#devis-design, /#devis-impression3d, /#devis-plv (formulaire pré-rempli)
   const hash = window.location.hash;
-  if (/^#(devis|sur-mesure|services)/.test(hash)) {
+  if (/^#(devis|sur-mesure|services|galerie)/.test(hash)) {
     // Ancre consommée : la fenêtre ne se rouvre pas à l'actualisation
     window.history.replaceState(
       null,
@@ -1727,6 +1800,8 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal("modalContact");
   } else if (hash === "#services") {
     openModal("modalServices");
+  } else if (hash === "#galerie") {
+    openModal("modalRealisations");
   } else if (
     hash === "#personnalisables" &&
     window.matchMedia("(min-width: 48em)").matches
@@ -1850,33 +1925,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeTopOverlay();
   });
 
-  // D. Bouton flottant (téléphone / tablette) : visible dès l'arrivée,
-  //     masqué dès que le bouton de la carte du chevalet approche, puis près
-  //     de la section contact et du pied de page
-  const fabWrapper = document.querySelector(".fab-wrapper");
-  const fabHideZones = [
-    document.getElementById("customTurnBtn"),
-    document.querySelector(".custom-card__body"),
-    document.querySelector(".viewer-offer"),
-    document.querySelector(".contact-section"),
-    document.querySelector(".site-footer"),
-  ].filter(Boolean);
-
-  if (fabWrapper && "IntersectionObserver" in window) {
-    const visibleZones = new Set();
-    const fabObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) visibleZones.add(entry.target);
-        else visibleZones.delete(entry.target);
-      });
-      fabWrapper.classList.toggle("is-hidden", visibleZones.size > 0);
-    });
-    fabHideZones.forEach((zone) => fabObserver.observe(zone));
-  } else {
-    fabWrapper?.classList.remove("is-hidden");
-  }
-
-  // E. Rotation aléatoire de la vidéo d'en-tête
+  // D. Rotation aléatoire de la vidéo d'en-tête
   const heroGif = document.getElementById("heroGif");
   if (heroGif) {
     const gifs = [
