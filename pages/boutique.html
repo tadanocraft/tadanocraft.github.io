@@ -231,6 +231,64 @@
       </div>
     </div>
 
+    <!-- PERSONNALISER : TAILLES, COULEURS & APERÇU 3D -->
+    <div
+      id="modalChoix"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="choixTitre"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog--wide choix">
+        <button
+          type="button"
+          class="btn-close modal-dialog__close"
+          data-modal-close="modalChoix"
+          aria-label="Fermer"
+        >
+          <svg
+            class="icon-sm"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        </button>
+
+        <div class="choix__vue">
+          <div id="choixVue" class="choix__scene"></div>
+          <span id="choixMesures" class="choix__mesures"></span>
+          <button id="choixOuvrir" type="button" class="choix__ouvrir">
+            Ouvrir le couvercle
+          </button>
+        </div>
+
+        <div class="choix__panneau">
+          <h2 id="choixTitre" class="choix__titre"></h2>
+          <p id="choixTexte" class="choix__texte"></p>
+          <div id="choixTailles" class="choix__groupe"></div>
+          <div id="choixCouleurs" class="choix__groupe"></div>
+          <p class="choix__note">
+            Objet fabriqué selon vos choix : pas de retour sous 14 jours.
+          </p>
+          <div class="choix__pied">
+            <span id="choixPrix" class="choix__prix" aria-live="polite"></span>
+            <button id="choixValider" type="button" class="btn-hero">
+              Continuer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODALE DE COMMANDE (2 COLONNES SUR PC) -->
     <div
       id="modalOrder"
@@ -282,17 +340,9 @@
               <div class="order-form-col">
                 <p class="order-col-title">1. Votre commande</p>
 
-                <div class="form-group">
-                  <span class="form-label">Couleur</span>
-                  <div
-                    id="orderSwatchGrid"
-                    class="swatch-grid"
-                    role="radiogroup"
-                    aria-label="Choix de la couleur"
-                  ></div>
-                  <p id="orderFixedOption" class="order-fixed-option" hidden>
-                    Couleur d'origine (non modifiable)
-                  </p>
+                <div id="orderChoiceBox" class="order-choice" hidden>
+                  <p id="orderChoiceText"></p>
+                  <button id="orderEditChoice" type="button">Modifier</button>
                 </div>
 
                 <div class="form-group">
@@ -510,34 +560,53 @@
                 <button id="orderSubmitBtn" type="submit" class="btn-primary">
                   Valider ma commande
                 </button>
-
-                <div id="orderSuccessBox" class="order-success-box" hidden>
-                  <p class="order-success-box__title">
-                    Commande enregistrée avec succès !
-                  </p>
-                  <p
-                    id="orderSuccessDetail"
-                    class="order-success-box__text"
-                  ></p>
-                  <a
-                    id="orderOnlinePayLink"
-                    href="#"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-light order-success-box__btn"
-                    hidden
-                  >
-                    Procéder au règlement en ligne
-                  </a>
-                </div>
               </div>
             </div>
           </form>
+
+          <!-- Remplace tout le contenu de la fenêtre une fois la commande partie -->
+          <div
+            id="orderSuccessBox"
+            class="order-success-box"
+            role="group"
+            aria-labelledby="orderSuccessTitle"
+            aria-describedby="orderSuccessDetail"
+            tabindex="-1"
+            hidden
+          >
+            <h2 id="orderSuccessTitle" class="order-success-box__title">
+              Commande envoyée, merci !
+            </h2>
+            <p class="order-success-box__ref">
+              Votre référence, à noter
+              <strong id="orderSuccessRef"></strong>
+            </p>
+            <p id="orderSuccessRecap" class="order-success-box__recap"></p>
+            <p id="orderSuccessDetail" class="order-success-box__text"></p>
+            <a
+              id="orderOnlinePayLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-light order-success-box__btn"
+              hidden
+            >
+              Procéder au règlement en ligne
+            </a>
+            <button
+              type="button"
+              class="btn-primary"
+              data-modal-close="modalOrder"
+            >
+              Retour à la boutique
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <script src="../js/main.js"></script>
+    <script src="../js/boutique-formes.js"></script>
     <script src="../js/boutique.js"></script>
   </body>
 </html>

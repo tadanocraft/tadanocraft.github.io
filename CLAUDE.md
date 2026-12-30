@@ -28,7 +28,7 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 - Texte `#ffffff`, gris clair `#a1a1aa`, gris subtil `#8a8a94` (contraste AA) ; texte bordeaux sur fond sombre : `--color-brand-text` `#e07a91` (le `#99344c` est trop sombre pour du texte).
 - Police unique : **Satoshi** variable (`Satoshi-Variable.woff2`).
 - Menu du haut (ordinateur, ≥ 64em) : onglet collé en haut, de la largeur du contenu (`--content-width`, partagée avec `.linktree-shell`), coins arrondis en bas seulement, dégradé sombre + liseré bordeaux ; page active = encadré bordeaux qui glisse (`.site-navbar__indicator`, `initNavIndicator` : suit le survol, part de l'ancienne page au changement de page), se resserre au défilement (`.is-scrolled`, posé par `<tadano-header>` et par un petit script dans `404.html`), sans `backdrop-filter`.
-- Menu du bas (déc. 2026, téléphone / tablette < 64em) : `.tab-bar` flottante, icône + mot : Accueil, Modèles, Réalisations (`#galerie`), Contact (bordeaux), générée par `tabBarHtml` dans `js/main.js` et recopiée dans `404.html`. En haut, logo seul qui défile (masqué sur l'accueil : le grand logo suffit). Boutique absente tant qu'elle n'est pas ouverte : `BOUTIQUE_DANS_MENU_BAS`. Place occupée : `--tab-space`. Cachée quand une fenêtre ou le clavier est ouvert ; plus fine sur la page Modèles (`.tab-bar--compact`).
+- Menu du bas (déc. 2026, téléphone / tablette < 64em) : `.tab-bar` flottante, icône + mot : Accueil, Modèles, Réalisations (`#galerie`), Boutique, Contact (bordeaux), générée par `tabBarHtml` dans `js/main.js` et recopiée dans `404.html`. En haut, logo seul qui défile (masqué sur l'accueil : le grand logo suffit). Boutique affichée si `BOUTIQUE_DANS_MENU_BAS`. Place occupée : `--tab-space`. Cachée quand une fenêtre ou le clavier est ouvert ; plus fine sur la page Modèles (`.tab-bar--compact`).
 - Unités `rem` / `clamp()`, layout Grid / Flexbox.
 - Fond de page : bleu nuit `#07080d` + grille de points animée en vague (canvas, `DOT_WAVE` / `initDotWaveBackground` dans `js/main.js`) + lueurs violette / bordeaux en CSS (`.page-wrapper::before`). Sans JS ou avec « réduire les animations » : grille statique CSS. `fond_topo.webp` n'est plus utilisé. Vidéos d'en-tête `.webm` en rotation aléatoire.
 - Logo (déc. 2026) : `media/images/identite/logo-tadano-craft.webp` (fond transparent, en-tête + menu) et `logo-tadano-craft-carre.webp` (fond nuit, JSON-LD). L'ancien logo (bandes dégradées, `tranche1.webp`) n'est plus utilisé ; il reste visible sur des photos / mockups (tote bag, panneau « Design graphique », porte-clé, plaquette 3D) en attendant de nouveaux visuels.
@@ -41,11 +41,12 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
 /404.html                    Erreur personnalisée
 /CNAME, /robots.txt, /sitemap.xml, /llms.txt (résumé pour les IA)
 /css/style.css               Styles globaux, Bento, modales, 3D, FAQ
-/css/boutique.css            Pastilles couleurs, galerie, modale commande
+/css/boutique.css            Fenêtre « Personnaliser », galerie, modale commande
 /js/main.js                  STUDIO_CONFIG, header, modales, lightbox, carrousel 3D,
                              portfolio (REALISATIONS_PORTFOLIO), Instagram
 /js/sur-mesure.js             CATALOGUE_SUR_MESURE, COULEURS_SUR_MESURE, configurateur
                              (couleurs par pièce, animation « retourner la plaque »)
+/js/boutique-formes.js       Formes 3D aux dimensions choisies (FORMES)
 /js/boutique.js              CONFIG_BOUTIQUE, catalogue CSV, galerie 3D, totaux,
                              formulaire de commande, COULEURS_FILAMENTS
 /pages/boutique.html
@@ -63,10 +64,11 @@ Contexte du projet pour Claude Code. À lire avant toute modification.
   - Commande : `produit, prix, stripe_url, option, quantite, livraison, paiement, client, email, telephone, adresse, coordonnees, societe, tva, cgv, reference` (référence au format `TC-AAMMJJ-XXXX`, générée par `createOrderReference`)
   - Ne pas renommer ces champs sans adapter le script Apps Script.
   - Champ piège anti-robots `site_web` (`.form-trap`, `TadanoSpamGuard`) dans les deux formulaires : s'il est rempli, rien n'est envoyé ; il n'est jamais transmis au script.
-- **Catalogue boutique** : CSV public Google Sheets, `CONFIG_BOUTIQUE.urlCatalogueCSV` dans `js/boutique.js`.
-  - Colonnes (minuscules + underscores) : `nom, categorie, prix, description, statut, delai, options, image, modele_3d, quantite_max, lien_paiement` (le Sheet utilise `Modeles_3D`, accepté via `HEADER_ALIASES`)
-  - `image` et `options` : valeurs multiples séparées par des virgules ; `options` correspond à `COULEURS_FILAMENTS`.
-  - Badge stock auto : En stock / Stock faible / Rupture de stock / Impression sur commande.
+- **Boutique** (déc. 2026, en local) : Google Sheet « Tadano Craft — Boutique », public en lecture, donc jamais de données clients dedans (les commandes arrivent dans « Tadano Craft — Commandes », privé, onglet « Commandes » à ne pas renommer ; son onglet « Catalogue » ne sert plus). Lu par `CONFIG_BOUTIQUE.urlCatalogueCSV` / `urlCouleursCSV` (`js/boutique.js`). Les objets, prix, tailles, couleurs et stocks se gèrent dans le Sheet, pas dans le code ; son onglet « Mode d'emploi » explique tout.
+  - Colonnes retrouvées par leur titre (sans accents ni majuscules) : `nom, statut, forme, motif, diametre, largeur, profondeur, hauteur, prix_min, prix_max, partie_1..4, couleurs_1..4, categorie, description, delai, image, modele_3d, quantite_max, lien_paiement` (`verification` est une aide, non lue par le site).
+  - Tailles « 60-120 » ou « 90 » (mm, 20 à 256) ; prix arrondi à l'euro selon la surface ; statut « Masqué » = invisible ; une ligne fausse n'est ignorée que pour cet objet.
+  - Formes dessinées par `js/boutique-formes.js` (`FORMES`, `.glb` créé dans le navigateur) ; parties dans l'ordre corps, couvercle, anneau, socle. Avec `modele_3d`, une matière est colorée si elle porte le nom d'une partie.
+  - `CONFIG_BOUTIQUE.ouverte: true` : objets en ligne et vraies commandes ; statut « Test » = visible seulement en local. `false` = catalogue en préparation, commandes simulées en local.
 - **Paiement** : PayPal `https://paypal.me/tadanocraft` ; `iban` = placeholder `"BE00 0000 0000 0000"` à remplacer.
 - **Instagram** : flux Behold.so, `STUDIO_CONFIG.urlBeholdFeed`.
 - **Viewer 3D** : `<model-viewer>` v3.1.1 (CDN Google), `camera-orbit="55deg 75deg 125%"` sur l'accueil, `max-camera-orbit="auto 90deg 160%"`.
@@ -95,7 +97,7 @@ Visibilité IA (déc. 2026) : `llms.txt`, sitemap à jour, ancres `#devis-design
 
 ## À faire
 
-1. **Boutique** : pas encore ouverte, catalogue Google Sheets volontairement vide (ne pas le signaler comme un bug). À l'ouverture : `BOUTIQUE_DANS_MENU_BAS = true` dans `js/main.js` + lien dans `404.html`, remplir le catalogue, relire `js/boutique.js` / `css/boutique.css`.
+1. **Boutique** : réglée, objets en statut « Test » jusqu'à l'inscription officielle ; ensuite vrais objets et une vraie commande de test.
 2. **Montée en gamme (optionnel)**
    - Bloc « Qui je suis » (photo / mascotte + parcours) et avis clients (à fournir par Valentino).
    - Portfolio en mini-études de cas.

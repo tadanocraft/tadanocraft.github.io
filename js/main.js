@@ -58,6 +58,24 @@ const MODELS_3D = [
 //           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
   {
+    file: "JHC_Comptoir.webp",
+    vignette: true,
+    date: "2026-12-30",
+    title: "Porte-cartes et chevalet QR — Jacob Haute Coiffure",
+    cat: "Impression 3D",
+    alt: "Porte-cartes de visite à quatre cases et chevalet QR imprimés en 3D, sur le comptoir de Jacob Haute Coiffure — Tadano Craft",
+    contact: "plv",
+  },
+  {
+    file: "Tadano-Craft_Cartes-visite.webp",
+    vignette: true,
+    date: "2026-12-30",
+    title: "Porte-cartes 3 rangées (rendu 3D) — Tadano Craft",
+    cat: "Impression 3D",
+    alt: "Rendu 3D d'un porte-cartes de visite à trois rangées, effet bois avec plaquette Tadano Craft — Tadano Craft",
+    contact: "plv",
+  },
+  {
     file: "cafe-lofino-mockup.webp",
     vignette: true,
     date: "2026-12-28",
@@ -331,9 +349,9 @@ window.createOrderReference = createOrderReference;
 /* ==========================================================================
    3. COMPOSANT HEADER UNIQUE (<tadano-header>)
    ========================================================================== */
-// Menu du bas (téléphone / tablette) : mettre true à l'ouverture de la boutique
-// (et ajouter le lien dans 404.html)
-const BOUTIQUE_DANS_MENU_BAS = false;
+// Menu du bas (téléphone / tablette) : false pour retirer la boutique
+// (et enlever aussi le lien dans 404.html)
+const BOUTIQUE_DANS_MENU_BAS = true;
 
 function tabBarHtml({ base, pagesBase, isHome, isSurMesure, isBoutique }) {
   // Galerie et formulaire : fenêtres de l'accueil, ou ancres depuis les autres pages
