@@ -194,7 +194,10 @@
               Retourner la plaque
             </button>
 
-            <p id="configRecap" class="config-recap" aria-live="polite"></p>
+            <!-- Couleurs choisies : lues par les lecteurs d'écran, non affichées -->
+            <p id="configRecap" class="sr-only" aria-live="polite"></p>
+            <!-- Affiché seulement si deux couleurs se confondent -->
+            <p id="configAlerte" class="config-recap" aria-live="polite"></p>
 
             <button type="button" id="configRequestBtn" class="btn-hero">
               Demander ce modèle

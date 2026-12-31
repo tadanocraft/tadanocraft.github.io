@@ -2582,70 +2582,17 @@ select:focus-visible {
   background: var(--card-bg-gradient);
   border: 1px solid var(--color-border);
   box-shadow: var(--card-inner-shadow);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-
-@media (min-width: 48em) {
-  .method-box {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
 }
 
 .method-box__heading {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-}
-
-.method-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: etape;
-  color: #c4c4cc;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  line-height: 1.5;
-}
-
-.method-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.8rem;
-  counter-increment: etape;
-}
-
-.method-list li::before {
-  content: counter(etape);
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999rem;
-  background-color: var(--color-brand);
-  color: var(--color-text);
-  font-size: 0.88rem;
-  font-weight: 800;
-  line-height: 1.75rem;
-  text-align: center;
-}
-
-.method-list strong {
-  color: var(--color-text);
-}
-
-.method-box__cta {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.method-box__desc {
-  margin: 0 0 1.25rem;
-  color: var(--color-text-muted);
-  line-height: 1.55;
 }
 
 .btn-light {
@@ -4240,6 +4187,10 @@ textarea.form-control {
   line-height: 1.5;
 }
 
+.config-recap:empty {
+  display: none;
+}
+
 .config-note {
   margin: -0.4rem 0 0;
   color: var(--color-text-subtle);
@@ -4533,6 +4484,11 @@ textarea.form-control {
     padding: 1.25rem 1.5rem;
   }
 
+  /* Boutons calés en bas du panneau */
+  .config-parts {
+    margin-bottom: auto;
+  }
+
   .config-parts {
     gap: 0.6rem;
   }
@@ -4564,10 +4520,6 @@ textarea.form-control {
 
 /* Ordinateur portable (écran peu haut) : le chevalet reste entier à l'écran */
 @media (min-width: 64em) and (max-height: 52em) {
-  .config-layout {
-    align-items: start;
-  }
-
   .config-viewer {
     height: calc(100vh - 12rem);
     height: calc(100svh - 12rem);

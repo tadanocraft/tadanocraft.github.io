@@ -28,7 +28,7 @@ const CATALOGUE_SUR_MESURE = [
     nom: "Chevalet multifonction",
     prixDepart: 35,
     description:
-      "Présentoir de comptoir à plaque amovible : la plaque se glisse dans son encoche et se retourne pour afficher l'une ou l'autre face (avis Google, menu, promo du moment…). Tout s'adapte à votre marque : couleurs, design de la plaque, coins arrondis, logo, QR code ou puce NFC.",
+      "Une plaque réversible, deux faces au choix : avis Google, menu, promo du moment… Je l'adapte à votre marque.",
     details: [
       "130 × 150 mm, inclinaison 20°",
       "Plaque réversible à deux faces",
@@ -97,6 +97,7 @@ function initSurMesure() {
     flipBtns: document.querySelectorAll("[data-flip-plaque]"),
     facePill: document.getElementById("configFacePill"),
     recap: document.getElementById("configRecap"),
+    alerte: document.getElementById("configAlerte"),
     requestBtn: document.getElementById("configRequestBtn"),
   };
 
@@ -186,12 +187,13 @@ function initSurMesure() {
         }),
     );
     return cas.length
-      ? ` À noter : ${cas.join(", ")} ont la même couleur, une partie du design ne se voit plus.`
+      ? `À noter : ${cas.join(", ")} ont la même couleur, une partie du design ne se voit plus.`
       : "";
   }
 
   function majRecap() {
-    els.recap.textContent = `Votre sélection : ${texteRecap()}.${avertissement()}`;
+    els.recap.textContent = `Votre sélection : ${texteRecap()}.`;
+    els.alerte.textContent = avertissement();
   }
 
   function renderPieces() {
