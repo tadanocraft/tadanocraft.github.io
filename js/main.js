@@ -54,9 +54,27 @@ const MODELS_3D = [
 // vignette: true → version légère (720 px) dans realisations/vignettes/, même nom.
 //        Facultatif : sans cette ligne, la photo d'origine est affichée partout.
 // modele3d: "media/3d/….glb" → facultatif : étiquette « 3D » et bouton « Voir en 3D »
+// video: "media/videos/….webm" → facultatif : étiquette « Vidéo », lue en boucle et
+//        sans son quand on agrandit la photo (file = image affichée avant la vidéo)
 // contact : type pré-sélectionné par « Demander un projet similaire »
 //           (par défaut : design pour « Design 2D », impression3d sinon)
 const REALISATIONS_PORTFOLIO = [
+  {
+    file: "Tadano-Craft_Borne-tablette.webp",
+    date: "2026-12-31",
+    title: "Borne pour tablette, imprimée en 3D — Tadano Craft",
+    cat: "Impression 3D",
+    alt: "Borne de bureau noire imprimée en 3D pour une tablette, avec horloge, suivi du PC et musique à l'écran — Tadano Craft",
+    video: "media/videos/borne-tablette.webm",
+  },
+  {
+    file: "Tadano-Craft_Borne-tablette-3D.webp",
+    date: "2026-12-31",
+    title: "Borne pour tablette (rendu 3D) — Tadano Craft",
+    cat: "Impression 3D",
+    alt: "Rendu 3D de la borne de bureau pour tablette, vue sous tous les angles — Tadano Craft",
+    video: "media/videos/borne-tablette-3d.webm",
+  },
   {
     file: "JHC_Comptoir.webp",
     vignette: true,
@@ -585,7 +603,7 @@ window.setPageScrollLock = setPageScrollLock;
 /* Focus clavier des calques (fenêtres + lightbox) : il entre dans le calque
    à l'ouverture, y reste (Tab / Maj+Tab), puis revient sur l'élément d'origine */
 const SELECTEUR_FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])';
 
 function elementsFocusables(conteneur) {
   return [...conteneur.querySelectorAll(SELECTEUR_FOCUSABLE)].filter(
@@ -795,7 +813,40 @@ function afficherPhotoEn3D(actif) {
   bouton.textContent = actif ? "Revoir la photo" : "Voir en 3D";
 }
 
-function openLightbox(src, caption = "", similar = null, modele3d = "") {
+// Vidéo d'une réalisation, à la place de la photo agrandie (qui reste affichée
+// si la vidéo ne peut pas être lue). Créée, donc chargée, seulement à la demande
+function afficherPhotoEnVideo(src) {
+  const lightbox = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  lightbox.querySelector("video")?.remove();
+  lightbox.classList.toggle("is-video", Boolean(src));
+  if (!src) return;
+
+  const video = document.createElement("video");
+  video.className = "lightbox__img";
+  video.poster = img.src;
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.setAttribute("aria-label", `${img.alt} — vidéo sans son`);
+  // « Réduire les animations » : c'est le visiteur qui lance la vidéo
+  const animer = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  video.autoplay = animer;
+  video.controls = !animer;
+  video.addEventListener("error", () => {
+    if (video.isConnected) afficherPhotoEnVideo("");
+  });
+  video.src = src;
+  img.after(video);
+}
+
+function openLightbox(
+  src,
+  caption = "",
+  similar = null,
+  modele3d = "",
+  video = "",
+) {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCaption = document.getElementById("lightbox-caption");
@@ -815,6 +866,7 @@ function openLightbox(src, caption = "", similar = null, modele3d = "") {
     btn3d.dataset.modele3d = modele3d;
   }
   afficherPhotoEn3D(false);
+  afficherPhotoEnVideo(video);
 
   // Bouton « Demander un projet similaire » (photos du portfolio)
   const similarBtn = document.getElementById("lightboxSimilarBtn");
@@ -846,6 +898,7 @@ function closeLightbox(fromPopState = false) {
     if (lightbox.classList.contains("is-open")) return;
     lightboxImg.removeAttribute("src");
     afficherPhotoEn3D(false);
+    afficherPhotoEnVideo("");
     if (lightboxCaption) {
       lightboxCaption.textContent = "";
       lightboxCaption.hidden = true;
@@ -899,13 +952,15 @@ function portfolioTileAttrs(item) {
     data-lightbox-src="${src}"
     data-lightbox-caption="${title}"
     data-modele3d="${escapeHtml(item.modele3d || "")}"
+    data-video="${escapeHtml(item.video || "")}"
     data-similar-type="${contactTypeFor(item)}"
     data-similar-subject="${title}"`;
 }
 
-// Étiquette « 3D » des réalisations à voir aussi en 3D
+// Étiquette des réalisations à voir aussi en 3D ou en vidéo
 function portfolioBadge3d(item) {
-  return item.modele3d ? '<span class="badge-3d">3D</span>' : "";
+  const texte = item.modele3d ? "3D" : item.video ? "Vidéo" : "";
+  return texte ? `<span class="badge-3d">${texte}</span>` : "";
 }
 
 function portfolioAlt(item) {
@@ -1908,6 +1963,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lightboxCaption || "",
         similarType ? { type: similarType, subject: similarSubject } : null,
         lightboxTrigger.dataset.modele3d,
+        lightboxTrigger.dataset.video,
       );
       return;
     }

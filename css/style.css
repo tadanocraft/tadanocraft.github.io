@@ -3285,7 +3285,8 @@ textarea.form-control {
 }
 
 .lightbox__3d[hidden],
-.lightbox.is-3d .lightbox__img {
+.lightbox.is-3d .lightbox__img,
+.lightbox.is-video img.lightbox__img {
   display: none;
 }
 
@@ -3367,7 +3368,7 @@ textarea.form-control {
   }
 }
 
-/* Étiquette des réalisations à voir en 3D */
+/* Étiquette des réalisations à voir en 3D ou en vidéo */
 .badge-3d {
   position: absolute;
   top: 0.7rem;
