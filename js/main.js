@@ -255,14 +255,49 @@ function setFieldError(input, message) {
     if (!errEl) {
       errEl = document.createElement("p");
       errEl.className = "form-error";
+      errEl.id = `${input.id}-erreur`;
       group.appendChild(errEl);
     }
     errEl.textContent = message;
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errEl.id);
   } else {
     input.classList.remove("is-invalid");
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
     if (errEl) errEl.remove();
   }
 }
+
+// L'erreur disparaît dès qu'on corrige : sinon elle s'efface au moment du clic
+// sur « Envoyer », le bouton remonte et le clic se perd
+document.addEventListener("input", (e) => {
+  if (e.target.matches?.(".form-control.is-invalid")) setFieldError(e.target, "");
+});
+
+// Amène le visiteur au premier champ à corriger
+function montrerPremiereErreur(form) {
+  const champ = form.querySelector(".form-control.is-invalid, .is-invalid input");
+  champ?.focus({ preventScroll: true });
+  champ?.closest(".form-group")?.scrollIntoView({ block: "center" });
+}
+
+// Envoi impossible (réseau) : message au-dessus du bouton, avec l'adresse e-mail
+function afficherErreurEnvoi(form, visible) {
+  form.querySelector(".form-error--envoi")?.remove();
+  if (!visible) return;
+  const message = document.createElement("p");
+  message.className = "form-error form-error--envoi";
+  message.setAttribute("role", "alert");
+  message.textContent =
+    "L'envoi n'a pas fonctionné. Vérifiez votre connexion et réessayez, ou écrivez-moi à contact@tadanocraft.com.";
+  const bouton = form.querySelector('[type="submit"]');
+  (bouton.closest(".form-nav") || bouton).before(message);
+  message.scrollIntoView({ block: "nearest" });
+}
+
+window.montrerPremiereErreur = montrerPremiereErreur;
+window.afficherErreurEnvoi = afficherErreurEnvoi;
 
 const TadanoValidator = {
   validateEmail(input) {
@@ -449,7 +484,7 @@ class TadanoHeader extends HTMLElement {
 
     this.innerHTML = `
       <a href="#${main?.id || "contenu"}" class="skip-link">Aller au contenu</a>
-      <nav class="site-navbar" aria-label="Navigation principale">
+      <nav class="site-navbar" aria-label="Menu du haut">
         <div class="site-navbar__inner">
           <a href="${base}index.html" class="site-navbar__brand" aria-label="Accueil Tadano Craft">
             <img
@@ -711,6 +746,7 @@ function closeModal(id, fromPopState = false) {
   if (!modal || !modal.classList.contains("is-open")) return;
   setOverlayVisible(modal, false);
   popOverlay(id, fromPopState);
+  modal.dispatchEvent(new CustomEvent("fenetre-fermee"));
 }
 
 function switchModal(fromId, toId) {
@@ -1115,8 +1151,7 @@ function initPortfolioGallery() {
           (cat) => `
             <button
               type="button"
-              role="tab"
-              aria-selected="${cat === activeCat}"
+              aria-pressed="${cat === activeCat}"
               class="shop-filter-pill ${cat === activeCat ? "is-active" : ""}"
               data-portfolio-cat="${escapeHtml(cat)}"
             >
@@ -1134,7 +1169,7 @@ function initPortfolioGallery() {
         filtersEl.querySelectorAll("[data-portfolio-cat]").forEach((pill) => {
           const isSelected = pill.dataset.portfolioCat === activeCat;
           pill.classList.toggle("is-active", isSelected);
-          pill.setAttribute("aria-selected", String(isSelected));
+          pill.setAttribute("aria-pressed", String(isSelected));
         });
         renderItems();
       });
@@ -1550,7 +1585,10 @@ function initContactStepper() {
 
   function validateStep(n) {
     if (n === 1) return Boolean(checkedValue("etape_type"));
-    if (n === 3) return TadanoValidator.validateText(inputProjet, 5);
+    if (n === 3 && !TadanoValidator.validateText(inputProjet, 5)) {
+      montrerPremiereErreur(form);
+      return false;
+    }
     return true;
   }
 
@@ -1620,7 +1658,10 @@ function initContactStepper() {
     }
     const validEmail = TadanoValidator.validateEmail(inputEmail);
     const validPhone = TadanoValidator.validatePhone(inputPhone, false);
-    if (!validEmail || !validPhone) return;
+    if (!validEmail || !validPhone) {
+      montrerPremiereErreur(form);
+      return;
+    }
 
     // Mêmes champs qu'avant pour le script Apps Script :
     // type_projet, projet, nom, email, phone, societe, tva
@@ -1640,6 +1681,7 @@ function initContactStepper() {
     );
 
     const originalText = submitBtn.textContent;
+    afficherErreurEnvoi(form, false);
     submitBtn.textContent = "Envoi en cours...";
     submitBtn.disabled = true;
 
@@ -1659,21 +1701,20 @@ function initContactStepper() {
         });
         formNav.hidden = true;
         successMsg.hidden = false;
+        successMsg.focus({ preventScroll: true });
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
 
         setTimeout(() => {
           closeModal("modalContact");
           setTimeout(resetStepper, 400);
-        }, 3000);
+        }, 5000);
       })
       .catch((error) => {
         console.error("Erreur d'envoi :", error);
-        submitBtn.textContent = "Erreur. Réessayez.";
+        submitBtn.textContent = originalText;
         submitBtn.disabled = false;
-        setTimeout(() => {
-          submitBtn.textContent = originalText;
-        }, 3000);
+        afficherErreurEnvoi(form, true);
       });
   });
 
@@ -2007,6 +2048,10 @@ document.addEventListener("DOMContentLoaded", () => {
       "media/videos/eb50875a68b04b0480fa929af2c7547c.webm",
       "media/videos/0add5a26394fa458118f96c0bb49e840.webm",
     ];
+    // « Réduire les animations » : image fixe
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      heroGif.autoplay = false;
+    }
     heroGif.src = gifs[Math.floor(Math.random() * gifs.length)];
   }
 });

@@ -295,7 +295,7 @@ main[tabindex]:focus-visible {
 .site-navbar__inner {
   position: relative;
   width: var(--content-width);
-  max-width: 96rem;
+  max-width: var(--content-max);
   height: 4.5rem;
   margin: 0 auto;
   padding: 0 0.6rem 0 1.25rem;
@@ -677,6 +677,7 @@ select:focus-visible {
 /* Largeur du contenu, partagée avec le menu du haut */
 :root {
   --content-width: min(94%, clamp(38rem, 62vw, 54rem));
+  --content-max: 112rem; /* limite sur très grand écran (1rem = 16px) */
 }
 
 @media (orientation: landscape) and (min-width: 48em) and (max-width: 63.99em) {
@@ -687,7 +688,7 @@ select:focus-visible {
 
 @media (min-width: 64em) {
   :root {
-    --content-width: min(92%, 75vw);
+    --content-width: min(94%, 82vw); /* ordinateur : 82 % de l'écran */
   }
 }
 
@@ -695,7 +696,7 @@ select:focus-visible {
   position: relative;
   z-index: 1;
   width: var(--content-width);
-  max-width: 96rem;
+  max-width: var(--content-max);
   margin: 0 auto;
 }
 
@@ -1957,11 +1958,13 @@ select:focus-visible {
 }
 
 /* ==========================================================================
-   7. ADAPTATION GRAND ÉCRAN PC (75% DE LARGEUR — ESPRIT BENTO CONSERVÉ)
+   7. ADAPTATION GRAND ÉCRAN PC (ESPRIT BENTO CONSERVÉ)
    ========================================================================== */
 @media (min-width: 64em) {
-  .linktree-shell {
-    max-width: 96rem;
+  /* Textes légaux : lignes pas plus longues qu'avant */
+  .legal-card {
+    max-width: min(75vw, 96rem);
+    margin-inline: auto;
   }
 
   .site-header {
@@ -2089,12 +2092,18 @@ select:focus-visible {
     margin-bottom: 0;
   }
 
+  /* Hauteur des cartes : suit la largeur du site, pour ne pas les aplatir.
+     Le bloc 3D à droite s'aligne tout seul sur les deux rangées */
+  .bento-grid {
+    --card-height: clamp(18.5rem, 11.4rem + 11.1vw, 27.5rem);
+  }
+
   .bento-card {
-    height: clamp(18.5rem, 19vw, 21.5rem);
+    height: var(--card-height);
   }
 
   .card-stack {
-    height: clamp(11.5rem, 12.2vw, 13.75rem);
+    height: calc(var(--card-height) * 0.65);
   }
 
   .mobile-section-heading {
@@ -2140,7 +2149,19 @@ select:focus-visible {
 
   .social-tile,
   .location-card {
-    height: 9.5rem;
+    height: clamp(9.5rem, 6.4rem + 4vw, 12.5rem);
+  }
+}
+
+/* Écran d'ordinateur peu haut : premières cartes et titres visibles à l'arrivée */
+@media (min-width: 64em) and (max-height: 50em) {
+  .site-header {
+    padding-top: 2.75rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .bento-grid {
+    --card-height: clamp(18.5rem, 41.5vh, 20rem);
   }
 }
 
@@ -2414,7 +2435,8 @@ select:focus-visible {
   }
 }
 
-/* Mes services : une carte par ligne, image d'un côté et texte de l'autre */
+/* Mes services : une carte par ligne (deux sur ordinateur), image d'un côté et
+   texte de l'autre */
 .service-list {
   display: grid;
   gap: 1.25rem;
@@ -2572,6 +2594,80 @@ select:focus-visible {
   .service-card--star .service-card__icon svg {
     width: 3.5rem;
     height: 3.5rem;
+  }
+}
+
+/* Ordinateur : les 6 services en 3 rangées de 2 cartes */
+@media (min-width: 64em) {
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .service-grid .service-list,
+  .service-grid .service-more {
+    display: contents;
+  }
+
+  /* Titre gardé pour les lecteurs d'écran : il couperait la grille */
+  .service-more__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .service-card {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .service-card__body {
+    padding: 1.5rem 1.6rem;
+  }
+
+  .service-card__title {
+    font-size: 1.45rem;
+  }
+
+  .service-card__desc {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .service-card__icon {
+    margin-left: 1.6rem;
+  }
+
+  .service-card--star .service-card__icon {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .service-card--star .service-card__icon svg {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Grand écran : cartes des services plus hautes */
+@media (min-width: 80em) {
+  #modalServices .modal-container {
+    width: min(100%, 72rem);
+  }
+
+  .service-card {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+  }
+
+  .service-card--icon {
+    min-height: 9.75rem;
+  }
+
+  .service-grid + .method-box {
+    margin-top: 1.5rem;
   }
 }
 
@@ -4018,6 +4114,13 @@ textarea.form-control {
   gap: 0.9rem;
 }
 
+/* Téléphone / tablette : place gardée en attendant les couleurs */
+@media (max-width: 63.99em) {
+  .config-parts:empty {
+    min-height: 15.4rem;
+  }
+}
+
 /* Onglets « Support » / « Design » au-dessus des pastilles */
 .config-tabs {
   display: grid;
@@ -4458,7 +4561,7 @@ textarea.form-control {
 
   .config-viewer {
     height: auto;
-    min-height: 30rem;
+    min-height: clamp(37rem, min(35vw, 100vh - 18rem), 44rem);
   }
 
   /* En-tête court : modèle et couleurs visibles dès l'arrivée */
@@ -4484,12 +4587,12 @@ textarea.form-control {
     padding: 1.25rem 1.5rem;
   }
 
-  /* Boutons calés en bas du panneau */
+  /* Les couleurs se répartissent sur toute la hauteur libre du panneau */
   .config-parts {
-    margin-bottom: auto;
-  }
-
-  .config-parts {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 0.6rem;
   }
 
@@ -4504,17 +4607,35 @@ textarea.form-control {
     display: none;
   }
 
-  /* Souris : pastilles qui passent à la ligne, un peu plus petites */
+  /* Pastilles sur une ligne, réparties sur toute la largeur du panneau */
   .config-swatches {
-    flex-wrap: wrap;
-    gap: 0.3rem;
+    justify-content: space-between;
+    gap: 0.35rem;
     overflow: visible;
     padding: 0.15rem;
   }
 
   .config-swatch {
-    width: 1.7rem;
-    height: 1.7rem;
+    flex: 0 1 3.5rem;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* Grand écran : noms des pièces et des couleurs plus lisibles */
+@media (min-width: 100em) {
+  .config-part .form-step__label {
+    margin-bottom: 0.45rem;
+    font-size: 1rem;
+  }
+
+  .config-part__value {
+    font-size: 0.9rem;
+  }
+
+  .config-parts__note {
+    font-size: 0.85rem;
   }
 }
 
@@ -4527,8 +4648,12 @@ textarea.form-control {
   }
 
   .config-panel {
-    gap: 0.65rem;
-    padding-block: 1rem;
+    gap: 0.5rem;
+    padding-block: 0.9rem;
+  }
+
+  .config-parts {
+    gap: 0.4rem;
   }
 
   .config-panel__head {

@@ -27,7 +27,8 @@ const CONFIG_BOUTIQUE = {
     "https://docs.google.com/spreadsheets/d/1ISoO6wsp-iYTCqrDG3BvZAS4BKb5MdQvAA5wZ44GcQ8/export?format=csv&gid=100",
 
   // Lien PayPal (utilisé si la colonne « Lien paiement » est vide)
-  lienPayPal: "https://paypal.me/tadanocraft",
+  // À remplir avec un lien vérifié : vide, aucun bouton de paiement n'est montré
+  lienPayPal: "",
 
   // IBAN professionnel
   iban: "BE00 0000 0000 0000",
@@ -493,7 +494,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let galleryItems = [];
   let galleryIndex = 0;
   let galleryProductName = "";
-  let ignoreGalleryPopState = false;
 
   function renderGallerySlide(index) {
     if (galleryItems.length === 0) return;
@@ -505,8 +505,8 @@ document.addEventListener("DOMContentLoaded", () => {
       gallery3DContainer.hidden = false;
       gallery3DContainer.innerHTML = `
         <model-viewer
-          src="${item.src}"
-          alt="Modèle 3D interactif — ${galleryProductName}"
+          src="${echapper(item.src)}"
+          alt="Modèle 3D interactif — ${echapper(galleryProductName)}"
           auto-rotate
           auto-rotate-delay="2500"
           rotation-per-second="10deg"
@@ -567,7 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (item.type === "3d") {
           btn.innerHTML = `<span>3D</span><span>360°</span>`;
         } else {
-          btn.innerHTML = `<img src="${item.src}" alt="" loading="lazy" />`;
+          btn.innerHTML = `<img src="${echapper(item.src)}" alt="" loading="lazy" />`;
         }
 
         btn.addEventListener("click", () => renderGallerySlide(idx));
@@ -576,40 +576,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderGallerySlide(0);
-    galleryModal.classList.add("is-open");
-    galleryModal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-
-    if (window.history && window.history.pushState) {
-      window.history.pushState({ tadanoGallery: true }, "");
-    }
+    // Mêmes règles que les autres fenêtres : focus, Échap et bouton Retour
+    window.openModal("modalProductGallery");
   }
 
-  function closeProductGallery(fromPopState = false) {
-    if (!galleryModal || !galleryModal.classList.contains("is-open")) return;
-    galleryModal.classList.remove("is-open");
-    galleryModal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    if (gallery3DContainer) gallery3DContainer.innerHTML = "";
+  const closeProductGallery = () => window.closeModal("modalProductGallery");
 
-    if (
-      !fromPopState &&
-      window.history.state &&
-      window.history.state.tadanoGallery === true
-    ) {
-      ignoreGalleryPopState = true;
-      window.history.back();
-    }
-  }
-
-  window.addEventListener("popstate", () => {
-    if (ignoreGalleryPopState) {
-      ignoreGalleryPopState = false;
-      return;
-    }
-    if (galleryModal && galleryModal.classList.contains("is-open")) {
-      closeProductGallery(true);
-    }
+  galleryModal?.addEventListener("fenetre-fermee", () => {
+    gallery3DContainer.innerHTML = "";
   });
 
   if (galleryPrevBtn)
@@ -621,17 +595,16 @@ document.addEventListener("DOMContentLoaded", () => {
       renderGallerySlide(galleryIndex + 1),
     );
   if (galleryCloseBtn)
-    galleryCloseBtn.addEventListener("click", () => closeProductGallery(false));
+    galleryCloseBtn.addEventListener("click", closeProductGallery);
   if (galleryModal) {
     galleryModal.addEventListener("click", (e) => {
-      if (e.target === galleryModal) closeProductGallery(false);
+      if (e.target === galleryModal) closeProductGallery();
     });
   }
 
   // Navigation clavier & swipe tactile dans la galerie
   document.addEventListener("keydown", (e) => {
     if (!galleryModal || !galleryModal.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeProductGallery(false);
     if (e.key === "ArrowLeft") renderGallerySlide(galleryIndex - 1);
     if (e.key === "ArrowRight") renderGallerySlide(galleryIndex + 1);
   });
@@ -692,9 +665,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  if (qtyInput) qtyInput.addEventListener("input", updateOrderTotals);
+  // Quantité vide, négative ou à virgule : ramenée à un nombre entier valable
+  function corrigerQuantite() {
+    const qty = parseInt(qtyInput.value, 10) || 1;
+    qtyInput.value = String(Math.min(Math.max(qty, 1), currentMaxQty));
+    updateOrderTotals();
+  }
+
+  // Par la poste, pas de paiement à la livraison : seulement avant l'envoi
+  const paymentSelect = document.getElementById("orderPayment");
+  function adapterPaiement() {
+    const parLaPoste = deliverySelect.value.startsWith("Envoi postal");
+    const [aLaLivraison, enLigne] = paymentSelect.options;
+    aLaLivraison.disabled = parLaPoste;
+    if (parLaPoste) enLigne.selected = true;
+  }
+
+  if (qtyInput) {
+    qtyInput.addEventListener("input", updateOrderTotals);
+    qtyInput.addEventListener("change", corrigerQuantite);
+  }
   if (deliverySelect)
-    deliverySelect.addEventListener("change", updateOrderTotals);
+    deliverySelect.addEventListener("change", () => {
+      adapterPaiement();
+      updateOrderTotals();
+    });
 
   function renderShopCategories(products) {
     const categories = [
@@ -708,12 +703,15 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.className =
         "shop-filter-pill" + (cat === activeCategory ? " is-active" : "");
       btn.textContent = cat;
+      btn.setAttribute("aria-pressed", String(cat === activeCategory));
       btn.addEventListener("click", () => {
         activeCategory = cat;
         shopFilters
           .querySelectorAll(".shop-filter-pill")
-          .forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
+          .forEach((b) => {
+            b.classList.toggle("is-active", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
         renderShopProducts();
       });
       shopFilters.appendChild(btn);
@@ -1073,11 +1071,6 @@ document.addEventListener("DOMContentLoaded", () => {
           else if (!badge.disabled) ouvrirChoix(product);
         };
         mediaEl.addEventListener("click", voir);
-        mediaEl.addEventListener("keydown", (e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          voir();
-        });
       }
 
       const orderBtn = card.querySelector(".product-card__btn");
@@ -1215,15 +1208,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const okAddr = window.TadanoValidator.validateText(addressInput, 8);
       const okCgv = validateCgvCheckbox();
 
-      if (!okName || !okEmail || !okPhone || !okAddr || !okCgv) return;
+      if (!okName || !okEmail || !okPhone || !okAddr || !okCgv) {
+        window.montrerPremiereErreur(this);
+        return;
+      }
 
-      updateOrderTotals();
+      corrigerQuantite();
+      window.afficherErreurEnvoi(this, false);
 
       const submitBtn = document.getElementById("orderSubmitBtn");
       const successBox = document.getElementById("orderSuccessBox");
       const successDetail = document.getElementById("orderSuccessDetail");
       const onlinePayLink = document.getElementById("orderOnlinePayLink");
-      const originalText = "Valider ma commande";
+      const originalText = "Commander avec obligation de paiement";
 
       const isBot = window.TadanoSpamGuard?.isBot(this) || false;
       const formData = new FormData(this);
@@ -1277,7 +1274,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `ESSAI, rien n'a été envoyé. ${formData.get("option")}, ${formData.get("prix")}.`
             : "Je relis votre commande et je vous la confirme par e-mail avant de lancer la fabrication. " +
               (isOnline
-                ? "Vous pouvez déjà la régler en ligne, en indiquant votre référence."
+                ? payUrl
+                  ? "Vous pouvez déjà la régler en ligne, en indiquant votre référence."
+                  : "Vous y trouverez aussi de quoi la régler avant l'envoi."
                 : "Vous réglerez à la livraison.");
           onlinePayLink.hidden = MODE_ESSAI || !isOnline || !payUrl;
           if (!onlinePayLink.hidden) onlinePayLink.href = payUrl;
@@ -1291,11 +1290,9 @@ document.addEventListener("DOMContentLoaded", () => {
         () => {
           // Envoi impossible (réseau) : le client peut réessayer
           bloquerEnvoi(false);
-          submitBtn.textContent = "Erreur. Réessayez.";
+          submitBtn.textContent = originalText;
+          window.afficherErreurEnvoi(orderForm, true);
           setTimeout(() => submitBtn.focus({ preventScroll: true }), 0);
-          setTimeout(() => {
-            if (!envoiEnCours) submitBtn.textContent = originalText;
-          }, 3000);
         },
       );
     });

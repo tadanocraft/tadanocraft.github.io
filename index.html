@@ -272,7 +272,7 @@
               <!-- Aperçu rempli par js/main.js : les 2 réalisations les plus récentes -->
               <div class="card-stack" id="realisationsStack">
                 <img
-                  src="media/images/realisations/Print-my-car.webp"
+                  src="media/images/realisations/vignettes/Print-my-car.webp"
                   width="800"
                   height="800"
                   loading="lazy"
@@ -322,7 +322,7 @@
             >
               <img
                 id="instaPostImg"
-                src="media/images/realisations/Tadano-Craft_Porte-cle.webp"
+                src="media/images/realisations/vignettes/Tadano-Craft_Porte-cle.webp"
                 width="800"
                 height="800"
                 loading="lazy"
@@ -758,7 +758,7 @@
         </div>
 
         <footer class="site-footer">
-          <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <p>© 2027 Tadano Craft — Charleroi, Belgique</p>
           <!-- Pied de page : identique sur toutes les pages -->
           <nav aria-label="Pied de page" class="site-footer__links">
             <a href="index.html">Le Studio</a>
@@ -816,161 +816,163 @@
             <h3 class="modal-intro__title">Du visuel à l'objet</h3>
           </div>
 
-          <!-- Images des services : portrait 4:5, 1200 × 1500 px, .webp.
-               Pour en changer : remplacer le fichier (même nom) ou la ligne src -->
-          <div class="service-list">
-            <article class="service-card">
-              <div class="service-card__media">
-                <img
-                  src="media/images/Services/Design graphique.webp"
-                  width="800"
-                  height="1000"
-                  loading="lazy"
-                  alt="Design graphique, création de logo et identité visuelle Tadano Craft"
-                />
-              </div>
-              <div class="service-card__body">
-                <h4 class="service-card__title">Design graphique</h4>
-                <p class="service-card__desc">
-                  Logo, identité visuelle, flyers, cartes de visite, lettrage.
-                  Fichiers prêts pour l'impression et le web.
-                </p>
-              </div>
-            </article>
-            <article class="service-card">
-              <div class="service-card__media">
-                <img
-                  src="media/images/Services/sur-mesure.webp"
-                  width="800"
-                  height="1000"
-                  loading="lazy"
-                  alt="Modèles sur mesure, impression 3D et conception de pièces"
-                />
-              </div>
-              <div class="service-card__body">
-                <h4 class="service-card__title">Impression 3D &amp; conception</h4>
-                <p class="service-card__desc">
-                  Pièce cassée, objet personnalisé, prototype. Fabrication en
-                  3 à 5 jours ouvrables (à titre indicatif).
-                </p>
-              </div>
-            </article>
-            <article class="service-card">
-              <div class="service-card__media">
-                <img
-                  src="media/images/Services/modèle_soudure.webp"
-                  width="800"
-                  height="1000"
-                  loading="lazy"
-                  alt="Supports visuels 3D, porte-cartes soudeur et PLV marketing"
-                />
-              </div>
-              <div class="service-card__body">
-                <h4 class="service-card__title">Supports PLV &amp; marketing</h4>
-                <p class="service-card__desc">
-                  Chevalets NFC / QR pour vos avis Google, présentoirs,
-                  porte-cartes, à vos couleurs.
-                </p>
-                <a href="pages/sur-mesure.html" class="service-card__link"
-                  >Voir les modèles →</a
-                >
-              </div>
-            </article>
-          </div>
-
-          <!-- Autres services. Image facultative : coller cette ligne juste après
-               l'ouverture de <article> (elle prend la place de l'icône) :
-               <div class="service-card__media"><img src="media/images/Services/NOM.webp" width="800" height="1000" loading="lazy" alt="…" /></div> -->
-          <section class="service-more" aria-labelledby="titleComplementary">
-            <h3 id="titleComplementary" class="service-more__title">
-              Mes autres services
-            </h3>
+          <div class="service-grid">
+            <!-- Images des services : portrait 4:5, 1200 × 1500 px, .webp.
+                 Pour en changer : remplacer le fichier (même nom) ou la ligne src -->
             <div class="service-list">
-              <article class="service-card service-card--icon service-card--star">
-                <div class="service-card__icon" aria-hidden="true">
-                  <svg
-                    class="icon-md"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.8"
-                      d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                    />
-                  </svg>
+              <article class="service-card">
+                <div class="service-card__media">
+                  <img
+                    src="media/images/Services/Design graphique.webp"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    alt="Design graphique, création de logo et identité visuelle Tadano Craft"
+                  />
                 </div>
                 <div class="service-card__body">
-                  <span class="service-card__tag">Ma spécialité</span>
-                  <h4 class="service-card__title">Vectorisation complexe</h4>
+                  <h4 class="service-card__title">Design graphique</h4>
                   <p class="service-card__desc">
-                    Un vieux logo ou un croquis ? Je le redessine, net à toutes les
-                    tailles.
-                  </p>
-                  <button
-                    type="button"
-                    class="btn-hero service-card__cta"
-                    data-switch-modal="modalServices:modalContact"
-                    data-devis-type="autre"
-                    data-devis-precision="Vectorisation"
-                  >
-                    Demander un devis
-                  </button>
-                </div>
-              </article>
-
-              <article class="service-card service-card--icon">
-                <div class="service-card__icon" aria-hidden="true">
-                  <svg
-                    class="icon-md"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.8"
-                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                    />
-                  </svg>
-                </div>
-                <div class="service-card__body">
-                  <h4 class="service-card__title">Stickers</h4>
-                  <p class="service-card__desc">
-                    Autocollants et étiquettes, découpés à la forme.
+                    Logo, identité visuelle, flyers, cartes de visite, lettrage.
+                    Fichiers prêts pour l'impression et le web.
                   </p>
                 </div>
               </article>
-
-              <article class="service-card service-card--icon">
-                <div class="service-card__icon" aria-hidden="true">
-                  <svg
-                    class="icon-md"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.8"
-                      d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"
-                    />
-                  </svg>
+              <article class="service-card">
+                <div class="service-card__media">
+                  <img
+                    src="media/images/Services/sur-mesure.webp"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    alt="Modèles sur mesure, impression 3D et conception de pièces"
+                  />
                 </div>
                 <div class="service-card__body">
-                  <h4 class="service-card__title">Goodies &amp; accessoires</h4>
+                  <h4 class="service-card__title">Impression 3D &amp; conception</h4>
                   <p class="service-card__desc">
-                    Tours de cou et objets à vos couleurs, pour vos équipes ou vos
-                    clients.
+                    Pièce cassée, objet personnalisé, prototype. Fabrication en
+                    3 à 5 jours ouvrables (à titre indicatif).
                   </p>
+                </div>
+              </article>
+              <article class="service-card">
+                <div class="service-card__media">
+                  <img
+                    src="media/images/Services/modèle_soudure.webp"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                    alt="Supports visuels 3D, porte-cartes soudeur et PLV marketing"
+                  />
+                </div>
+                <div class="service-card__body">
+                  <h4 class="service-card__title">Supports PLV &amp; marketing</h4>
+                  <p class="service-card__desc">
+                    Chevalets NFC / QR pour vos avis Google, présentoirs,
+                    porte-cartes, à vos couleurs.
+                  </p>
+                  <a href="pages/sur-mesure.html" class="service-card__link"
+                    >Voir les modèles →</a
+                  >
                 </div>
               </article>
             </div>
-          </section>
+
+            <!-- Autres services. Image facultative : coller cette ligne juste après
+                 l'ouverture de <article> (elle prend la place de l'icône) :
+                 <div class="service-card__media"><img src="media/images/Services/NOM.webp" width="800" height="1000" loading="lazy" alt="…" /></div> -->
+            <section class="service-more" aria-labelledby="titleComplementary">
+              <h3 id="titleComplementary" class="service-more__title">
+                Mes autres services
+              </h3>
+              <div class="service-list">
+                <article class="service-card service-card--icon service-card--star">
+                  <div class="service-card__icon" aria-hidden="true">
+                    <svg
+                      class="icon-md"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                      />
+                    </svg>
+                  </div>
+                  <div class="service-card__body">
+                    <span class="service-card__tag">Ma spécialité</span>
+                    <h4 class="service-card__title">Vectorisation complexe</h4>
+                    <p class="service-card__desc">
+                      Un vieux logo ou un croquis ? Je le redessine, net à toutes les
+                      tailles.
+                    </p>
+                    <button
+                      type="button"
+                      class="btn-hero service-card__cta"
+                      data-switch-modal="modalServices:modalContact"
+                      data-devis-type="autre"
+                      data-devis-precision="Vectorisation"
+                    >
+                      Demander un devis
+                    </button>
+                  </div>
+                </article>
+
+                <article class="service-card service-card--icon">
+                  <div class="service-card__icon" aria-hidden="true">
+                    <svg
+                      class="icon-md"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                      />
+                    </svg>
+                  </div>
+                  <div class="service-card__body">
+                    <h4 class="service-card__title">Stickers</h4>
+                    <p class="service-card__desc">
+                      Autocollants et étiquettes, découpés à la forme.
+                    </p>
+                  </div>
+                </article>
+
+                <article class="service-card service-card--icon">
+                  <div class="service-card__icon" aria-hidden="true">
+                    <svg
+                      class="icon-md"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.8"
+                        d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"
+                      />
+                    </svg>
+                  </div>
+                  <div class="service-card__body">
+                    <h4 class="service-card__title">Goodies &amp; accessoires</h4>
+                    <p class="service-card__desc">
+                      Tours de cou et objets à vos couleurs, pour vos équipes ou vos
+                      clients.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
 
           <div class="method-box">
             <h4 class="method-box__heading">Un projet en tête ?</h4>
@@ -1034,7 +1036,7 @@
           <div
             id="portfolioFilters"
             class="portfolio-filters"
-            role="tablist"
+            role="group"
             aria-label="Filtrer par type de réalisation"
           ></div>
 
@@ -1405,7 +1407,7 @@
                 Envoyer ma demande
               </button>
             </div>
-            <p id="successMsg" class="form-success" hidden>
+            <p id="successMsg" class="form-success" tabindex="-1" hidden>
               Merci ! Votre demande est bien envoyée, je vous recontacte
               rapidement.
             </p>

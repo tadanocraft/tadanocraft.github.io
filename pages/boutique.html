@@ -97,7 +97,7 @@
           <div
             id="shopCategoryFilters"
             class="shop-filters"
-            role="tablist"
+            role="group"
             aria-label="Catégories de produits"
           >
             <button
@@ -122,7 +122,7 @@
         </section>
 
         <footer class="site-footer">
-          <p>© 2026 Tadano Craft — Charleroi, Belgique</p>
+          <p>© 2027 Tadano Craft — Charleroi, Belgique</p>
           <nav aria-label="Pied de page" class="site-footer__links">
             <a href="../index.html">Le Studio</a>
             <span>•</span>
@@ -444,6 +444,7 @@
                     id="orderName"
                     type="text"
                     name="client"
+                    autocomplete="name"
                     required
                     class="form-control"
                     placeholder="Votre nom et prénom"
@@ -458,6 +459,7 @@
                     id="orderEmail"
                     type="email"
                     name="email"
+                    autocomplete="email"
                     required
                     class="form-control"
                     placeholder="contact@exemple.com"
@@ -472,6 +474,7 @@
                     id="orderPhone"
                     type="tel"
                     name="telephone"
+                    autocomplete="tel"
                     required
                     class="form-control"
                     placeholder="0470 12 34 56"
@@ -485,6 +488,7 @@
                   <textarea
                     id="orderAddress"
                     name="adresse"
+                    autocomplete="street-address"
                     rows="3"
                     required
                     class="form-control"
@@ -505,6 +509,7 @@
                         id="orderCompany"
                         type="text"
                         name="societe"
+                        autocomplete="organization"
                         class="form-control"
                         placeholder="Ex. Atelier Dupont SRL"
                       />
@@ -557,7 +562,7 @@
                 </div>
 
                 <button id="orderSubmitBtn" type="submit" class="btn-primary">
-                  Valider ma commande
+                  Commander avec obligation de paiement
                 </button>
               </div>
             </div>
